@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Security | Enterprise Cloud ERP V17.0 (Ultimate Corporate)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Configuración Custom Tailwind -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        nexus: {
+                            black: '#000000', dark: '#050505', panel: '#0a0a0a', border: '#1f1f1f',
+                            gray: '#555555', lightgray: '#999999', white: '#ffffff', danger: '#ff1a1a',
+                            warning: '#ffb300', success: '#00e676', info: '#00a3ff', alert: '#ff4d4d'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'monospace'],
+                        serif: ['Merriweather', 'Times New Roman', 'serif']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'radar': 'radarScan 3s linear infinite',
+                        'float': 'floating 6s ease-in-out infinite',
+                        'liquid': 'liquidMorph 12s ease-in-out infinite',
+                        'emergency': 'emergencyFlash 1s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        radarScan: { '0%': { transform: 'rotate(0deg)' }, '100%': { transform: 'rotate(360deg)' } },
+                        floating: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-15px)' } },
+                        liquidMorph: {
+                            '0%': { borderRadius: '60% 40% 30% 70% / 60% 30% 70% 40%' },
+                            '50%': { borderRadius: '30% 70% 70% 30% / 30% 30% 70% 70%' },
+                            '100%': { borderRadius: '60% 40% 30% 70% / 60% 30% 70% 40%' }
+                        },
+                        emergencyFlash: {
+                            '0%, 100%': { backgroundColor: 'rgba(255, 0, 0, 0.1)' },
+                            '50%': { backgroundColor: 'rgba(255, 0, 0, 0.4)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ==========================================================================
+           1. ESTILOS CORE Y SCROLLBAR
+           ========================================================================== */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap');
+        body { background-color: #000000; color: #ffffff; overflow: hidden; -webkit-font-smoothing: antialiased; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #000000; }
+        ::-webkit-scrollbar-thumb { background: #333333; border-radius: 2px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ffffff; box-shadow: 0 0 10px #ffffff; }
+
+        /* ==========================================================================
+           2. LIQUID GLASSMORPHISM (OPTIMIZADO PARA FLUIDEZ EXTREMA)
+           ========================================================================== */
+        .liquid-glass {
+            background: rgba(15, 15, 15, 0.45);
+            backdrop-filter: blur(16px) saturate(120%);
+            -webkit-backdrop-filter: blur(16px) saturate(120%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.02), 0 15px 40px rgba(0, 0, 0, 0.7);
+            border-radius: 1.5rem;
+            position: relative; 
+            overflow: hidden;
+            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s ease;
+            transform: translateZ(0); 
+            will-change: transform, border-color;
+        }
+        .liquid-glass::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 60%);
+            transform: rotate(30deg); pointer-events: none; transition: transform 0.5s ease;
+            z-index: -1;
+        }
+        .liquid-glass:hover::before { transform: rotate(0deg) scale(1.05); }
+        .liquid-glass:hover { border-color: rgba(255, 255, 255, 0.4); transform: translateY(-4px); box-shadow: inset 0 0 30px rgba(255, 255, 255, 0.05), 0 20px 50px rgba(0, 0, 0, 0.9); }
+
+        .glow-text { text-shadow: 0 0 20px rgba(255, 255, 255, 0.5); }
+
+        /* ==========================================================================
+           3. INPUTS, TABLAS Y KANBAN
+           ========================================================================== */
+        .nexus-input { background: rgba(0, 0, 0, 0.8); border: 1px solid rgba(255, 255, 255, 0.15); color: #ffffff; transition: all 0.3s; font-family: 'JetBrains Mono', monospace; }
+        .nexus-input:focus { outline: none; border-color: #ffffff; box-shadow: 0 0 25px rgba(255, 255, 255, 0.2); background: #000; }
+        
+        table { border-collapse: separate; border-spacing: 0; width: 100%; }
+        th { border-bottom: 1px solid rgba(255,255,255,0.15); font-weight: 800; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.15em; color: #a3a3a3; padding: 18px 20px; text-align: left; background: rgba(255,255,255,0.02); position: sticky; top: 0; z-index: 10; }
+        td { border-bottom: 1px solid rgba(255,255,255,0.03); padding: 18px 20px; font-size: 0.85rem; vertical-align: middle; }
+        tr:hover td { background: rgba(255,255,255,0.05); }
+
+        .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 6px; font-size: 0.6rem; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 800; }
+        .status-ok { border: 1px solid rgba(255,255,255,0.8); color: #ffffff; background: rgba(255,255,255,0.1); }
+        .status-warn { border: 1px dashed #ffb300; color: #ffb300; background: rgba(255,179,0,0.05); }
+        .status-err { border: 1px solid #ff2a2a; color: #ff2a2a; background: rgba(255,42,42,0.1); box-shadow: 0 0 15px rgba(255,42,42,0.4); }
+
+        .kanban-col { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem; padding: 1rem; min-height: 500px; display: flex; flex-direction: column; gap: 1rem; }
+        .kanban-card { background: rgba(0,0,0,0.8); border: 1px solid rgba(255,255,255,0.2); padding: 1rem; border-radius: 0.5rem; cursor: pointer; transition: all 0.2s; }
+        .kanban-card:hover { border-color: #fff; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255,255,255,0.1); }
+
+        /* ==========================================================================
+           4. UTILIDADES Y ANIMACIONES
+           ========================================================================== */
+        .fade-in { animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .hidden-view { display: none !important; }
+        .bg-grid-pattern { background-image: linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 60px 60px; }
+
+        body.emergency-mode::before {
+            content: ''; position: fixed; inset: 0; background: rgba(255, 0, 0, 0.15); z-index: 9999; pointer-events: none; animation: emergencyFlash 2s infinite;
+        }
+
+        /* ==========================================================================
+           5. VISORES
+           ========================================================================== */
+        .doc-page { background: #ffffff; color: #111; padding: 60px; border-radius: 8px; box-shadow: 0 0 40px rgba(255,255,255,0.2); min-height: 600px; max-height: 80vh; overflow-y: auto; font-family: 'Times New Roman', Times, serif; position: relative; line-height: 1.6; }
+        .doc-seal { position: absolute; bottom: 40px; right: 40px; width: 130px; height: 130px; border: 4px solid #000; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: sans-serif; font-size: 9px; font-weight: bold; letter-spacing: 1px; transform: rotate(-15deg); opacity: 0.85; }
+        
+        .excel-viewer-container { background: #f3f3f3; color: #000; font-family: 'Calibri', 'Arial', sans-serif; border-radius: 8px; overflow: hidden; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,0.8); border: 1px solid #ccc; }
+        .excel-table { border-collapse: collapse; min-width: 100%; background: #ffffff; color: #000; font-size: 13px; font-family: 'Segoe UI', sans-serif; }
+        .excel-table th { background: #f3f3f3; color: #333; padding: 6px 12px; border: 1px solid #c0c0c0; position: sticky; top: 0; z-index: 10; text-align: center; font-weight: bold;}
+        .excel-table td { border: 1px solid #d4d4d4; padding: 6px 12px; white-space: nowrap; }
+        .excel-table td:first-child { background: #f3f3f3; color: #555; position: sticky; left: 0; z-index: 5; font-weight: bold; border-color: #c0c0c0; text-align: center;}
+    </style>
+</head>
+<body class="antialiased selection:bg-white selection:text-black">
+
+    <div id="toast-container" class="fixed top-6 right-6 z-[100] flex flex-col gap-4 pointer-events-none"></div>
+
+    <!-- ==========================================================================
+         LOGIN FORMAL
+         ========================================================================== -->
+    <div id="login-view" class="fixed inset-0 z-50 flex items-center justify-center bg-nexus-black liquid-glass fade-in bg-grid-pattern">
+        <div class="absolute inset-0 z-0 opacity-40 pointer-events-none" style="background-image: radial-gradient(ellipse at center, rgba(255,255,255,0.15) 0%, transparent 70%);"></div>
+        <div class="w-full max-w-lg p-16 liquid-glass text-center relative z-10 shadow-[0_0_100px_rgba(0,0,0,1)]">
+            <div class="flex justify-center mb-10"><div class="w-32 h-32 rounded-full border-[3px] border-white flex items-center justify-center shadow-[0_0_50px_rgba(255,255,255,0.4)] animate-liquid bg-black/50 backdrop-blur"><i data-lucide="shield" class="w-16 h-16 text-white drop-shadow-[0_0_10px_#fff]"></i></div></div>
+            <h1 class="text-5xl font-extrabold tracking-[0.2em] uppercase mb-4 glow-text font-serif">NEXUS</h1>
+            <p class="text-nexus-gray text-[10px] tracking-[0.6em] mb-12 uppercase border-b border-white/10 pb-8 font-mono">Enterprise Resource Planning V17.0</p>
+            <form id="login-form" class="space-y-8">
+                <div class="text-left relative group"><div class="absolute inset-y-0 left-0 flex items-center pl-5"><i data-lucide="user" class="w-5 h-5 text-nexus-lightgray"></i></div><input type="text" id="login-user" class="w-full nexus-input pl-14 pr-6 py-5 rounded-2xl text-base font-mono tracking-widest" placeholder="Corporate ID" autocomplete="off" required></div>
+                <div class="text-left relative group"><div class="absolute inset-y-0 left-0 flex items-center pl-5"><i data-lucide="lock" class="w-5 h-5 text-nexus-lightgray"></i></div><input type="password" id="login-pass" class="w-full nexus-input pl-14 pr-6 py-5 rounded-2xl text-base font-mono tracking-widest" placeholder="Passcode" required></div>
+                <button type="submit" class="w-full bg-white text-black font-bold py-5 rounded-2xl mt-10 hover:bg-gray-300 liquid-glass hover:text-white transition-all uppercase tracking-widest text-sm shadow-[0_0_20px_rgba(255,255,255,0.3)]">Iniciar Sesión Segura</button>
+            </form>
+            <div class="mt-8 text-[10px] uppercase tracking-widest text-nexus-gray flex items-center justify-center gap-2"><i data-lucide="cpu" class="w-4 h-4"></i> Cifrado de Grado Militar (AES-256)</div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         SISTEMA CENTRAL (SIDEBAR Y ÁREA DE TRABAJO)
+         ========================================================================== -->
+    <div id="app-view" class="hidden-view flex h-screen overflow-hidden bg-[#020202] relative">
+        <div class="absolute top-0 left-0 w-full h-full bg-grid-pattern opacity-10 pointer-events-none z-0"></div>
+
+        <!-- Sidebar Liquid Glass -->
+        <aside class="w-[320px] border-r border-nexus-border liquid-glass flex flex-col transition-all z-20 relative rounded-none">
+            <div class="h-32 flex items-center px-8 border-b border-nexus-border bg-black/50 relative overflow-hidden">
+                <div class="absolute right-[-20px] top-[-20px] opacity-10"><i data-lucide="shield" class="w-32 h-32"></i></div>
+                <div class="w-14 h-14 rounded-2xl border-2 border-white flex items-center justify-center mr-5 glow-border shadow-[0_0_25px_rgba(255,255,255,0.4)] relative z-10 bg-black animate-liquid"><i data-lucide="shield" class="w-7 h-7 text-white"></i></div>
+                <div class="relative z-10"><span class="font-bold tracking-[0.2em] uppercase text-2xl glow-text block leading-none font-serif">NEXUS</span><span class="text-[9px] uppercase tracking-[0.3em] text-nexus-lightgray mt-2 block font-mono">Cloud ERP v17.0</span></div>
+            </div>
+            <nav class="flex-1 py-8 space-y-2 overflow-y-auto px-5" id="sidebar-nav"></nav>
+            <div class="p-6 border-t border-nexus-border bg-black/40 backdrop-blur-xl">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center"><div id="sidebar-initials" class="w-14 h-14 rounded-full border-2 border-white bg-black text-white flex items-center justify-center font-bold text-base shadow-[0_0_20px_rgba(255,255,255,0.5)] font-mono">--</div><div class="ml-4"><p id="sidebar-name" class="text-sm font-bold leading-none truncate w-32 text-white tracking-wide">Usuario</p><p id="sidebar-role" class="text-[9px] uppercase tracking-widest text-nexus-lightgray mt-2 truncate w-36 font-mono">Rol</p></div></div>
+                    <button onclick="logout()" class="text-nexus-gray hover:text-white transition-all p-3 rounded-xl hover:bg-white/10 hover:shadow-[0_0_20px_rgba(255,255,255,0.2)] border border-transparent hover:border-white/20" title="Cerrar Sesión"><i data-lucide="power" class="w-5 h-5"></i></button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col h-full relative z-10">
+            <!-- Header Liquid Glass -->
+            <header class="h-28 liquid-glass rounded-none border-b border-nexus-border flex items-center justify-between px-14">
+                <div class="flex items-center gap-6">
+                    <button id="mobile-menu-btn" class="md:hidden text-white p-3 border border-white/20 rounded-xl"><i data-lucide="menu"></i></button>
+                    <div>
+                        <h2 id="page-title" class="text-3xl font-extrabold tracking-widest uppercase text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.5)]">Panel de Control</h2>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="text-[10px] text-nexus-gray font-mono uppercase tracking-widest" id="page-subtitle">Vista Principal</span>
+                            <span id="emergency-badge" class="hidden-view text-[8px] bg-red-600 text-white font-bold px-2 py-0.5 rounded animate-pulse">MODO EMERGENCIA ACTIVO</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-8">
+                    <div class="hidden xl:flex relative group"><i data-lucide="search" class="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-nexus-gray group-focus-within:text-white transition-colors"></i><input type="text" id="global-search" class="w-96 nexus-input pl-14 pr-5 py-4 rounded-xl text-xs font-mono transition-all focus:w-[500px]" placeholder="Buscar en el sistema o ejecutar comando..." onkeydown="handleGlobalSearch(event)"><div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1"><kbd class="px-2 py-1 bg-white/10 rounded text-[9px] text-nexus-gray font-mono border border-white/20">CTRL</kbd><kbd class="px-2 py-1 bg-white/10 rounded text-[9px] text-nexus-gray font-mono border border-white/20">K</kbd></div></div>
+                    <div class="hidden lg:flex items-center gap-3 px-5 py-2.5 border border-white/20 rounded-full bg-black/60 shadow-inner"><div class="w-3 h-3 bg-nexus-success rounded-full animate-pulse shadow-[0_0_15px_#00e676]" id="network-indicator"></div><span class="text-[10px] font-mono uppercase tracking-widest text-white" id="network-status-text">SISTEMA EN LÍNEA</span></div>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-8 md:p-14 relative scroll-smooth">
+                
+                <!-- ================== VISTA 1: CEO LIANYS (CONTROL MAESTRO Y CRISIS) ================== -->
+                <div id="view-ceo-dash" class="hidden-view fade-in space-y-10">
+                    <div class="liquid-glass p-12 rounded-3xl relative overflow-hidden bg-gradient-to-br from-white/10 via-black to-black">
+                        <div class="absolute -right-20 -top-20 text-white/5 opacity-50"><i data-lucide="globe" class="w-[500px] h-[500px]"></i></div>
+                        <div class="relative z-10 flex flex-col xl:flex-row justify-between items-center gap-10">
+                            <div class="flex-1"><div class="inline-block px-3 py-1 bg-white/10 border border-white/20 rounded-full text-[10px] uppercase tracking-widest font-bold mb-4 font-mono">Nivel de Acceso: Master (L5)</div><h3 class="text-4xl lg:text-5xl font-extrabold tracking-widest uppercase mb-4 text-white drop-shadow-lg">Control Ejecutivo Central</h3><p class="text-nexus-lightgray text-base leading-relaxed max-w-3xl">Monitorización integral corporativa. Asignación de Roles, Finanzas Globales y <strong>Gestión de Crisis</strong>.</p></div>
+                            <div class="flex flex-col sm:flex-row gap-4 w-full xl:w-auto">
+                                <button onclick="toggleEmergencyMode()" class="px-8 py-5 border border-nexus-danger text-nexus-danger font-bold uppercase tracking-widest text-[10px] rounded-xl hover:bg-nexus-danger hover:text-white transition-all shadow-[0_0_30px_rgba(255,0,0,0.3)]">
+                                    <i data-lucide="alert-triangle" class="w-4 h-4 inline mr-2"></i> Activar Modo Emergencia (Brecha)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Módulo de Finanzas Globales y KPIs -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-8">
+                        <div class="liquid-glass p-8 rounded-3xl hover:bg-white/5 transition-all cursor-pointer" onclick="navTo('clients')"><div class="flex justify-between items-start mb-6"><div class="text-nexus-lightgray text-[10px] uppercase tracking-widest font-bold">Volumen Clientes</div><div class="p-3 bg-white/5 rounded-xl"><i data-lucide="briefcase" class="w-6 h-6 text-white"></i></div></div><div class="text-5xl font-extrabold font-mono tracking-tight text-white" id="ceo-kpi-clients">0</div></div>
+                        <div class="liquid-glass p-8 rounded-3xl hover:bg-white/5 transition-all cursor-pointer" onclick="navTo('services')"><div class="flex justify-between items-start mb-6"><div class="text-nexus-lightgray text-[10px] uppercase tracking-widest font-bold">Servicios Activos</div><div class="p-3 bg-nexus-success/10 rounded-xl border border-nexus-success/20"><i data-lucide="server" class="w-6 h-6 text-nexus-success"></i></div></div><div class="text-5xl font-extrabold font-mono tracking-tight text-white" id="ceo-kpi-services">0</div></div>
+                        <div class="liquid-glass p-8 rounded-3xl border-b-4 border-b-nexus-danger bg-nexus-danger/5 relative"><div class="flex justify-between items-start mb-6"><div class="text-white text-[10px] uppercase tracking-widest font-bold glow-red">Cuentas Atrasadas</div><div class="p-3 bg-nexus-danger/20 rounded-xl border border-nexus-danger/30"><i data-lucide="alert-octagon" class="w-6 h-6 text-nexus-danger"></i></div></div><div class="text-5xl font-extrabold font-mono tracking-tight text-nexus-danger glow-red" id="ceo-kpi-overdue">0</div></div>
+                        <div class="liquid-glass p-8 rounded-3xl border-b-4 border-b-white bg-white/5 relative overflow-hidden"><div class="flex justify-between items-start mb-6 relative z-10"><div class="text-white text-[10px] uppercase tracking-widest font-bold">Ingresos (MRR)</div><div class="p-3 bg-white/10 rounded-xl border border-white/20"><i data-lucide="bar-chart" class="w-6 h-6 text-white"></i></div></div><div class="text-3xl xl:text-4xl font-extrabold font-mono tracking-tight text-white relative z-10" id="ceo-kpi-earnings">$0</div></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-10">
+                        <!-- Módulo Control de Acceso y Creación de Usuarios -->
+                        <div class="liquid-glass p-10 rounded-3xl relative overflow-hidden">
+                            <h3 class="text-sm font-bold uppercase tracking-widest text-white mb-8 border-b border-nexus-border pb-5 flex items-center gap-3 relative z-10"><i data-lucide="users" class="w-5 h-5 text-nexus-info"></i> Matriz de Accesos y Cuentas</h3>
+                            <div class="space-y-4 relative z-10" id="ceo-team-list"></div>
+                            <button onclick="openModal('modal-create-user')" class="w-full mt-6 py-4 border border-white/30 rounded-xl text-[10px] uppercase tracking-widest font-bold hover:bg-white hover:text-black transition-colors">Crear Nuevo Perfil de Usuario</button>
+                        </div>
+
+                        <!-- Monitor de Cuentas (Nodos) -->
+                        <div class="liquid-glass p-10 rounded-3xl">
+                            <h3 class="text-sm font-bold uppercase tracking-widest text-white mb-8 border-b border-nexus-border pb-5 flex items-center gap-3"><i data-lucide="activity" class="w-5 h-5 text-nexus-info"></i> Drill-Down de Clientes (Nodos)</h3>
+                            <div class="space-y-8">
+                                <div><select id="ceo-company-select" class="w-full nexus-input p-5 rounded-xl text-sm font-bold uppercase tracking-widest border border-white/30 bg-black shadow-inner" onchange="updateCompanyDrilldown()"></select></div>
+                                <div id="ceo-company-data" class="p-8 border border-white/20 rounded-2xl bg-black/60 space-y-5 shadow-2xl relative overflow-hidden"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CONTROL DE SUSCRIPCIONES (KILL SWITCH) -->
+                    <div class="liquid-glass p-10 rounded-3xl border border-nexus-danger/30 shadow-[0_0_60px_rgba(255,42,42,0.15)] relative overflow-hidden">
+                        <div class="absolute right-0 top-0 w-1/3 h-full bg-gradient-to-l from-nexus-danger/5 to-transparent pointer-events-none"></div>
+                        <div class="flex justify-between items-center border-b border-nexus-border pb-6 mb-8 relative z-10"><div><h3 class="text-xl font-bold uppercase tracking-widest text-white flex items-center gap-3"><i data-lucide="power" class="w-6 h-6 text-nexus-danger animate-pulse"></i> Protocolo de Suspensión (Kill Switch)</h3></div></div>
+                        <div class="overflow-x-auto relative z-10"><table class="w-full text-sm"><thead><tr><th>Empresa Objetivo</th><th>Servicio Contratado</th><th>Costo</th><th>Estado de Factura</th><th class="text-right">Autorización Ejecutiva</th></tr></thead><tbody id="ceo-subscriptions-list"></tbody></table></div>
+                    </div>
+
+                    <!-- Auditoría General -->
+                    <div class="liquid-glass p-10 rounded-3xl flex flex-col h-full"><div class="flex justify-between items-center border-b border-nexus-border pb-5 mb-8"><h3 class="text-sm font-bold uppercase tracking-widest text-white flex items-center gap-3"><i data-lucide="eye" class="w-5 h-5 text-nexus-warning"></i> Log de Auditoría Interna</h3><button onclick="renderAuditLog('all')" class="text-nexus-gray hover:text-white p-2 rounded hover:bg-white/10 transition-colors" title="Actualizar Logs"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button></div><div class="flex-1 overflow-x-auto overflow-y-auto pr-2 max-h-[400px]"><table class="w-full text-xs"><thead><tr><th>Identidad</th><th>Actividad Detectada en Sistema</th><th>Timestamp</th></tr></thead><tbody id="ceo-audit-log"></tbody></table></div></div>
+                </div>
+
+                <!-- ================== VISTA 2: CTO WILFRI (ARCHIVOS Y RED) ================== -->
+                <div id="view-cto-dash" class="hidden-view fade-in space-y-10">
+                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-10">
+                        <div class="xl:col-span-2 liquid-glass rounded-3xl overflow-hidden flex flex-col h-[650px] shadow-[0_0_50px_rgba(255,255,255,0.05)] border-t-[6px] border-t-[#333]">
+                            <div class="bg-black px-8 py-5 border-b border-nexus-border flex justify-between items-center"><div class="flex items-center gap-4"><div class="flex gap-2"><div class="w-3.5 h-3.5 rounded-full bg-[#ff3333]"></div><div class="w-3.5 h-3.5 rounded-full bg-[#ffcc00]"></div><div class="w-3.5 h-3.5 rounded-full bg-[#00cc66]"></div></div><span class="ml-4 text-[10px] font-mono text-nexus-gray uppercase tracking-widest border-l border-white/20 pl-4">Nexus Core Terminal v17.0</span></div><div class="flex gap-4 items-center"><span class="text-[9px] font-mono text-nexus-success animate-pulse">SESIÓN CIFRADA</span></div></div>
+                            <div class="p-8 font-mono text-sm text-nexus-lightgray flex-1 overflow-y-auto leading-loose bg-[#050505] selection:bg-white/20" id="terminal-output"></div>
+                            <div class="bg-black/90 px-8 py-5 border-t border-nexus-border flex items-center font-mono text-sm"><span class="text-nexus-success mr-4 font-bold">root@Wilfri-Tech:~#</span><input type="text" id="terminal-input" class="flex-1 bg-transparent border-none text-white outline-none placeholder-gray-700" placeholder="Escribe un comando del sistema (ayuda, estado)..." autocomplete="off" onkeydown="handleTerminal(event)"></div>
+                        </div>
+                        
+                        <div class="space-y-8">
+                            <!-- Gestión de Backups -->
+                            <div class="liquid-glass p-8 rounded-3xl bg-black relative overflow-hidden h-1/2 flex flex-col justify-center text-center shadow-[0_0_40px_rgba(255,255,255,0.2)]">
+                                <i data-lucide="database-backup" class="w-16 h-16 mx-auto mb-4 text-nexus-info"></i>
+                                <h3 class="text-sm font-bold uppercase tracking-widest mb-2">Backups de Sistema</h3>
+                                <p class="text-[10px] font-mono mb-6 text-gray-400">Última copia: Hace 4 horas. Estado: <span class="text-nexus-success">Sincronizado</span>.</p>
+                                <button onclick="simulateProcess('Generando nueva copia de seguridad cifrada del ERP.')" class="w-full bg-white text-black text-[10px] font-bold tracking-widest uppercase py-4 rounded-xl hover:bg-gray-200 transition-colors">Forzar Backup Ahora</button>
+                            </div>
+                            
+                            <div class="liquid-glass p-8 rounded-3xl bg-black relative overflow-hidden h-1/2 flex flex-col justify-center text-center shadow-[0_0_40px_rgba(255,255,255,0.2)] hover:scale-[1.02] transition-transform cursor-pointer" onclick="simulateProcess('Sello verificado. Documentos inalterados.')">
+                                <i data-lucide="fingerprint" class="w-16 h-16 mx-auto mb-4 text-white relative z-10 animate-pulse-slow"></i>
+                                <h3 class="text-sm font-bold uppercase tracking-widest mb-2 relative z-10">Sello Digital</h3>
+                                <p class="text-[10px] font-mono mb-6 text-gray-400 relative z-10">Motor Hash-SHA256 Activo.</p>
+                                <button class="w-full bg-white/10 text-white border border-white/30 text-[10px] font-bold tracking-widest uppercase py-4 rounded-xl hover:bg-white hover:text-black shadow-xl relative z-10 transition-colors">Verificar Integridad</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GESTOR DOCUMENTAL MÁSTER (Con Papelera y Subida) -->
+                    <div class="liquid-glass p-10 rounded-3xl">
+                        <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center border-b border-nexus-border pb-8 mb-8 gap-6">
+                            <div><h3 class="text-2xl font-bold uppercase tracking-widest text-white mb-2">Gestor Central de Archivos</h3><p class="text-sm text-nexus-gray font-mono">Repositorio, control de versiones, carga (Upload) y papelera.</p></div>
+                            <div class="flex flex-wrap gap-4 items-center bg-black/50 p-2 rounded-2xl border border-white/10">
+                                <div class="flex items-center gap-2 pl-4 border-r border-white/10 pr-4">
+                                    <i data-lucide="calendar" class="w-4 h-4 text-nexus-gray"></i>
+                                    <select id="doc-month-filter" class="bg-transparent border-none text-white outline-none text-xs uppercase font-bold tracking-widest cursor-pointer" onchange="renderDocs()">
+                                        <option value="all">Todo Histórico</option><option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option><option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option><option value="trash">Papelera</option>
+                                    </select>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button onclick="sortDocs('chrono')" class="px-6 py-3 text-[10px] uppercase tracking-widest rounded-xl bg-white text-black font-bold shadow-[0_0_15px_rgba(255,255,255,0.4)] transition-all" id="btn-sort-chrono">Cronológico</button>
+                                    <button onclick="sortDocs('alpha')" class="px-6 py-3 text-[10px] uppercase tracking-widest rounded-xl text-nexus-gray hover:text-white hover:bg-white/10 transition-all" id="btn-sort-alpha">Alfabético</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6 flex gap-4 justify-end">
+                            <button onclick="simulateProcess('Simulación de carga (Upload) completada. Archivo enrutado al servidor.')" class="px-6 py-4 border border-white text-white text-[10px] font-bold uppercase tracking-widest rounded-xl hover:bg-white hover:text-black transition-all flex items-center gap-2">
+                                <i data-lucide="upload-cloud" class="w-4 h-4"></i> Upload File
+                            </button>
+                            <button onclick="openModal('modal-create-doc')" class="px-8 py-4 bg-white text-black text-[11px] font-bold uppercase tracking-widest rounded-xl hover:bg-gray-300 shadow-[0_0_25px_rgba(255,255,255,0.4)] transition-all flex items-center gap-3">
+                                <i data-lucide="plus-circle" class="w-5 h-5"></i> Nuevo Doc
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr><th>Fecha</th><th>ID y Versión</th><th>Título Oficial</th><th>Permisos / Formato</th><th class="text-right">Acciones de Archivo</th></tr></thead><tbody id="cto-docs-tbody"></tbody></table></div>
+                    </div>
+                </div>
+
+                <!-- ================== VISTA 3: OPS FRAN Y FINANZAS ================== -->
+                <div id="view-ops-dash" class="hidden-view fade-in space-y-10">
+                    
+                    <!-- Finanzas y Tributación (Libro Diario y Facturas) -->
+                    <div class="liquid-glass p-12 rounded-3xl border-t-[8px] border-t-nexus-info">
+                        <div class="flex justify-between items-center border-b border-nexus-border pb-6 mb-8">
+                            <div><h3 class="text-3xl font-extrabold uppercase tracking-widest text-white flex items-center gap-3"><i data-lucide="pie-chart" class="w-8 h-8 text-nexus-info"></i> Finanzas y Tributación</h3><p class="text-xs text-nexus-gray mt-2 font-mono">Facturación digital, libro diario de ingresos/egresos, cuentas por pagar y retención fiscal.</p></div>
+                        </div>
+                        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+                            <div class="p-6 bg-black/60 rounded-xl border border-white/10 shadow-inner"><div class="text-[10px] uppercase text-nexus-gray font-bold mb-2">Ingresos Brutos (Mensual)</div><div class="text-2xl font-mono text-white">RD$ 3,500,000</div></div>
+                            <div class="p-6 bg-black/60 rounded-xl border border-white/10 shadow-inner"><div class="text-[10px] uppercase text-nexus-gray font-bold mb-2">Egresos Operativos</div><div class="text-2xl font-mono text-nexus-danger">RD$ 940,900</div></div>
+                            <div class="p-6 bg-black/60 rounded-xl border border-white/10 shadow-inner"><div class="text-[10px] uppercase text-nexus-gray font-bold mb-2">Reserva Fiscal (IT-1/ISR)</div><div class="text-2xl font-mono text-nexus-warning">RD$ 585,000</div></div>
+                            <div class="p-6 bg-black/60 rounded-xl border border-white/10 shadow-inner"><div class="text-[10px] uppercase text-nexus-gray font-bold mb-2">Cuentas por Pagar (Proveedores)</div><div class="text-2xl font-mono text-white">RD$ 120,500</div></div>
+                        </div>
+                        <div class="flex gap-4">
+                            <button onclick="viewExcel('DOC-BANCO')" class="flex-1 py-4 bg-white text-black font-bold uppercase tracking-widest text-[10px] rounded-xl hover:bg-gray-200 transition-all"><i data-lucide="book-open" class="w-4 h-4 inline mr-2"></i> Abrir Libro Diario General</button>
+                            <button onclick="simulateProcess('Factura digital generada y timbrada con NCF.')" class="flex-1 py-4 border border-white text-white font-bold uppercase tracking-widest text-[10px] rounded-xl hover:bg-white hover:text-black transition-all"><i data-lucide="receipt" class="w-4 h-4 inline mr-2"></i> Emitir Nueva Factura Digital</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                        <!-- Operaciones e Inventario -->
+                        <div class="liquid-glass p-10 rounded-3xl flex flex-col h-full">
+                            <div class="flex justify-between items-center border-b border-nexus-border pb-6 mb-8">
+                                <div><h3 class="text-lg font-bold uppercase tracking-widest text-white flex items-center gap-3"><i data-lucide="cpu" class="w-6 h-6 text-nexus-success"></i> Inventario y Hardware</h3><p class="text-xs text-nexus-gray mt-2 font-mono">Control de equipos, licencias de software y mantenimientos preventivos.</p></div>
+                                <button onclick="openModal('modal-albaran')" class="text-[10px] font-bold uppercase tracking-widest border border-white px-6 py-4 rounded-xl hover:bg-white hover:text-black transition-all shadow-[0_0_15px_rgba(255,255,255,0.2)]">Albarán / Traslado</button>
+                            </div>
+                            <div class="space-y-4 flex-1 overflow-y-auto pr-2" id="inventory-list">
+                                <!-- Llenado por JS -->
+                            </div>
+                        </div>
+
+                        <!-- Coordinación Interna y Tareas -->
+                        <div class="liquid-glass p-10 rounded-3xl relative overflow-hidden bg-black/80">
+                            <div class="relative z-10 flex flex-col h-full">
+                                <h3 class="text-lg font-bold uppercase tracking-widest text-white flex items-center gap-3 mb-2"><i data-lucide="trello" class="w-6 h-6 text-nexus-info"></i> Tareas y Coordinación Interna</h3>
+                                <p class="text-xs text-nexus-gray mb-8 border-b border-nexus-border pb-5 font-mono">Tablero Kanban departamental y buzón de mensajería interna.</p>
+                                
+                                <div class="grid grid-cols-2 gap-4 flex-1">
+                                    <div class="kanban-col h-full min-h-[300px] bg-white/5 border border-white/10 rounded-xl p-4">
+                                        <h4 class="text-[10px] font-bold uppercase tracking-widest mb-2 border-b border-white/10 pb-2">Pendientes</h4>
+                                        <div class="kanban-card text-xs">Revisar firewall Lumina Soul</div>
+                                        <div class="kanban-card text-xs">Pagar factura ISP</div>
+                                    </div>
+                                    <div class="kanban-col h-full min-h-[300px] bg-white/5 border border-white/10 rounded-xl p-4">
+                                        <h4 class="text-[10px] font-bold uppercase tracking-widest mb-2 border-b border-white/10 pb-2">Completados</h4>
+                                        <div class="kanban-card text-xs border-nexus-success text-nexus-success">Nómina Abril dispersada</div>
+                                        <div class="kanban-card text-xs border-nexus-success text-nexus-success">Albarán Bahía entregado</div>
+                                    </div>
+                                </div>
+                                <button onclick="simulateProcess('Nueva tarea asignada al departamento.')" class="w-full py-4 mt-6 bg-white/10 border border-white/20 text-white text-[10px] font-bold uppercase tracking-widest rounded-xl hover:bg-white hover:text-black transition-all">
+                                    <i data-lucide="plus" class="w-4 h-4 inline mr-2"></i> Añadir Tarea
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================== VISTA 4: CISO MELANY ================== -->
+                <div id="view-ciso-dash" class="hidden-view fade-in space-y-10">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="liquid-glass p-10 rounded-3xl border border-white shadow-[0_0_40px_rgba(255,255,255,0.15)] relative overflow-hidden group"><div class="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div><div class="absolute right-0 top-0 w-32 h-full bg-gradient-to-l from-white/10 to-transparent animate-scan pointer-events-none"></div><div class="text-white text-[10px] uppercase tracking-widest mb-4 font-bold flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4"></i> Data Integrity</div><div class="text-7xl font-extrabold font-mono text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.5)]">100%</div></div>
+                        <div class="liquid-glass p-10 rounded-3xl relative overflow-hidden"><i data-lucide="shield-alert" class="w-32 h-32 text-white opacity-5 absolute -right-5 -bottom-5"></i><div class="text-nexus-gray text-[10px] uppercase tracking-widest mb-4 font-bold">Amenazas Bloqueadas</div><div class="text-6xl font-bold font-mono">1,402</div></div>
+                        <div class="liquid-glass p-10 rounded-3xl border-l-4 border-l-white bg-white/5"><div class="text-white text-[10px] uppercase tracking-widest mb-4 font-bold">NDAs Activos</div><div class="text-6xl font-bold font-mono text-white drop-shadow-md">45</div></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                        <div class="liquid-glass p-10 rounded-3xl flex flex-col items-center justify-center relative overflow-hidden bg-black/40">
+                            <div class="absolute inset-0 bg-grid-pattern opacity-10"></div>
+                            <h3 class="text-sm font-bold uppercase tracking-widest text-white w-full mb-10 border-b border-nexus-border pb-5 flex items-center gap-3 relative z-10"><i data-lucide="radar" class="w-5 h-5 text-nexus-info"></i> Global Network Radar</h3>
+                            <div class="radar-container mb-8 relative z-10"><div class="absolute top-1/2 left-0 w-full h-[1px] bg-white/10"></div><div class="absolute top-0 left-1/2 w-[1px] h-full bg-white/10"></div><div class="radar-sweep"></div><div class="radar-dot ping" style="top: 25%; left: 35%;"></div><div class="radar-dot ping" style="top: 65%; left: 75%; animation-delay: 1s;"></div><div class="radar-dot ping" style="top: 45%; left: 15%; animation-delay: 2.5s;"></div><div class="radar-dot" style="top: 80%; left: 40%; opacity: 0.3;"></div></div>
+                            <div class="bg-black/80 px-6 py-3 rounded-lg border border-nexus-success/30 inline-flex items-center gap-3 relative z-10"><div class="w-2 h-2 rounded-full bg-nexus-success animate-pulse"></div><span class="text-[10px] font-mono text-nexus-success tracking-widest">ANALIZANDO RED NACIONAL | ZERO BREACHES</span></div>
+                        </div>
+
+                        <div class="space-y-8">
+                            <div class="liquid-glass p-10 rounded-3xl">
+                                <h3 class="text-sm font-bold uppercase tracking-widest text-white mb-6 border-b border-nexus-border pb-4 flex items-center gap-3"><i data-lucide="calendar" class="w-5 h-5"></i> Coordinación Interna & Simulacros</h3>
+                                <p class="text-xs text-nexus-lightgray mb-4 font-mono">Calendario corporativo de reuniones de seguridad y repositorios de políticas.</p>
+                                <div class="space-y-3 mb-6">
+                                    <div class="p-3 bg-white/5 border border-white/10 rounded flex justify-between items-center"><span class="text-xs font-bold">Simulacro Phishing</span><span class="text-[9px] font-mono">Mañana 10:00 AM</span></div>
+                                    <div class="p-3 bg-white/5 border border-white/10 rounded flex justify-between items-center"><span class="text-xs font-bold">Revisión ISO 27001</span><span class="text-[9px] font-mono">Jueves 14:00 PM</span></div>
+                                </div>
+                                <div class="flex gap-4">
+                                    <button onclick="viewWord('DOC-POLITICAS')" class="flex-1 py-3 border border-white rounded-xl text-[10px] uppercase font-bold hover:bg-white hover:text-black transition-all">Ver Políticas</button>
+                                    <button onclick="simulateProcess('Acta de reunión generada.')" class="flex-1 py-3 bg-white text-black rounded-xl text-[10px] uppercase font-bold hover:bg-gray-300 transition-all">Generar Acta</button>
+                                </div>
+                            </div>
+
+                            <div class="liquid-glass p-10 rounded-3xl border border-nexus-warning/40 shadow-[0_0_40px_rgba(255,179,0,0.15)] relative bg-gradient-to-t from-[#1a1500] to-black">
+                                <h3 class="text-sm font-bold uppercase tracking-widest text-white mb-6 flex items-center gap-3"><i data-lucide="scale" class="w-5 h-5 text-nexus-warning"></i> Acuerdos NDAs y Legal</h3>
+                                <div class="p-6 rounded-xl border border-nexus-warning/30 bg-black/50 mb-2 shadow-inner"><div class="flex justify-between mb-5 items-center"><span class="text-[10px] font-bold text-white border border-white/30 px-3 py-1.5 rounded bg-white/5">RECLAMACIÓN LABORAL #8992</span><span class="status-warn text-[8px] animate-pulse">PENDIENTE FIRMA</span></div><p class="text-sm text-nexus-lightgray italic mb-4 border-l-[3px] border-nexus-warning pl-4">"El empleado Carlos Tejada argumenta que se le asignaron horas extras sin previo acuerdo en el proyecto Lumina Soul."</p><button onclick="openModal('modal-acta')" class="w-full py-4 mt-4 bg-white text-black text-[10px] font-bold uppercase tracking-widest rounded-xl hover:bg-gray-300 shadow-[0_0_20px_rgba(255,255,255,0.4)] transition-all">Intervenir y Emitir Acta Resolución</button></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================== VISTA 5: MKT JAN ================== -->
+                <div id="view-mkt-dash" class="hidden-view fade-in space-y-10">
+                    <div class="liquid-glass p-14 rounded-3xl flex flex-col xl:flex-row justify-between items-center bg-white/5 border-l-[8px] border-l-white relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+Cgo8ZyBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMDUiPgo8cGF0aCBkPSJNMCAwbDQwIDQwdjQwSDBWMHptMCA0MGw0MC00MGg0MHY0MEgweiIvPgo8L2c+Cjwvc3ZnPg==')] opacity-30 pointer-events-none"></div>
+                        <div class="relative z-10 flex-1 pr-10"><h3 class="text-4xl lg:text-5xl font-extrabold uppercase tracking-widest mb-4 text-white drop-shadow-md">Centro PR & Campañas</h3><p class="text-nexus-lightgray text-base leading-relaxed max-w-3xl">Canales web de captación, emisión de Brochures corporativos, base de datos de Contactos Clave y fidelización.</p></div>
+                        <div class="mt-8 xl:mt-0 relative z-10 w-full xl:w-auto"><button onclick="simulateProcess('Brochures Físicos y Digitales Enviados a Camila Palomino (Lumina Soul)')" class="w-full xl:w-auto px-10 py-6 bg-white text-black font-bold uppercase text-[11px] tracking-widest rounded-2xl hover:bg-gray-200 transition-all shadow-[0_0_30px_rgba(255,255,255,0.3)]"><i data-lucide="send" class="w-5 h-5 inline mr-3"></i> Enviar Brochures a Hoteles</button></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                        <div class="liquid-glass p-10 rounded-3xl relative overflow-hidden bg-black/60">
+                            <div class="flex justify-between items-center border-b border-nexus-border pb-6 mb-8"><h3 class="text-sm font-bold uppercase tracking-widest text-white flex items-center gap-3"><i data-lucide="book-user" class="w-6 h-6"></i> Base de Datos (Contactos Clave)</h3></div>
+                            <div class="space-y-4 flex-1 overflow-y-auto max-h-[400px]" id="mkt-contacts-list">
+                                <!-- Llenado por JS -->
+                            </div>
+                        </div>
+
+                        <div class="space-y-10">
+                            <div class="liquid-glass p-10 rounded-3xl">
+                                <h3 class="text-sm font-bold uppercase tracking-widest text-white mb-6 border-b border-nexus-border pb-4 flex items-center gap-3"><i data-lucide="megaphone" class="w-5 h-5 text-nexus-info"></i> Campañas B2B Activas</h3>
+                                <div id="mkt-campaigns-list" class="space-y-4">
+                                    <div class="p-5 border border-white/20 rounded-xl bg-white/5 flex justify-between items-center shadow-inner"><div class="flex items-center gap-4"><div class="w-2 h-2 bg-nexus-success rounded-full animate-pulse"></div><div><h4 class="font-bold text-sm text-white">Campaña Sector Hotelero</h4><p class="text-[10px] text-nexus-gray font-mono mt-1">Lumina Soul, Bahía</p></div></div><span class="status-ok text-[8px]">CORRIENDO</span></div>
+                                </div>
+                                <button onclick="createManualCampaign()" class="w-full py-4 border border-white text-white mt-6 rounded-xl uppercase tracking-widest text-[10px] font-bold hover:bg-white hover:text-black transition-colors flex justify-center items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Registrar Nueva Campaña B2B</button>
+                            </div>
+
+                            <div class="liquid-glass p-10 rounded-3xl relative overflow-hidden bg-black/90">
+                                <h3 class="text-sm font-bold uppercase tracking-widest text-white mb-6 border-b border-nexus-border pb-4 flex items-center gap-3 relative z-10"><i data-lucide="mouse-pointer-click" class="w-5 h-5 text-white"></i> Web Leads Analytics</h3>
+                                <div class="flex gap-6 mb-6"><div class="flex-1 p-6 border border-white/10 rounded-xl bg-black shadow-inner"><div class="text-[10px] uppercase tracking-widest text-nexus-gray mb-2 font-bold">Visitas Mensuales</div><div class="text-3xl font-mono font-bold text-white">45.2K</div></div></div>
+                                <button onclick="openModal('modal-web-forms')" class="w-full py-5 bg-white text-black rounded-xl uppercase tracking-widest text-[10px] font-bold hover:bg-gray-300 transition-all">Abrir Bandeja de Leads Web</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================== VISTA 6: SOPORTE Y BILLING (Bellarenny) ================== -->
+                <div id="view-sup-dash" class="hidden-view fade-in space-y-10">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                        <div class="liquid-glass p-12 rounded-3xl border-t-[8px] border-t-white relative overflow-hidden bg-gradient-to-b from-white/5 to-black flex flex-col">
+                            <div class="absolute right-[-50px] top-[-50px] opacity-5 pointer-events-none"><i data-lucide="headphones" class="w-[300px] h-[300px]"></i></div>
+                            <h3 class="text-2xl font-bold uppercase tracking-widest text-white flex items-center gap-4 mb-10 relative z-10"><i data-lucide="headset" class="w-8 h-8"></i> Call Center & Portal Pagos</h3>
+                            
+                            <div class="bg-black/90 p-8 rounded-2xl border border-white/20 relative z-10 shadow-2xl flex-1 flex flex-col justify-center">
+                                <div class="absolute right-8 top-8 flex items-center gap-2 text-[10px] font-bold text-white bg-white/20 px-4 py-2 rounded-full animate-pulse border border-white/50 backdrop-blur"><i data-lucide="phone-call" class="w-3 h-3"></i> EN LLAMADA ACTIVA</div>
+                                <h4 class="font-bold text-xl text-white mb-5">Ticket Entrante: Confirmación de Pago</h4>
+                                <p class="text-base text-nexus-lightgray italic border-l-[4px] border-white pl-6 py-3 mb-8 bg-white/5 pr-4 rounded-r font-serif leading-relaxed">"Buenas tardes, llamo para confirmar el pago telemático pendiente del servicio de monitoreo que realizamos la semana pasada."</p>
+                                
+                                <div class="flex flex-col gap-4">
+                                    <button onclick="openModal('modal-pago')" class="w-full px-8 py-4 bg-white text-black text-[10px] font-bold uppercase tracking-widest rounded-xl hover:bg-gray-300 shadow-[0_0_30px_rgba(255,255,255,0.4)] transition-all"><i data-lucide="credit-card" class="w-5 h-5 inline mr-3"></i> Procesar Formulario de Pago Web</button>
+                                    <button onclick="showToast('Llamada finalizada y Ticket Cerrado.', 'success')" class="w-full px-8 py-4 border border-white text-white text-[10px] font-bold uppercase tracking-widest rounded-xl hover:bg-white/10 transition-all">Colgar Llamada</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-10">
+                            <!-- Sistema de Soporte Técnico Interno (Tickets IT) -->
+                            <div class="liquid-glass p-10 rounded-3xl relative overflow-hidden bg-black/80">
+                                <div class="flex justify-between items-center border-b border-nexus-border pb-6 mb-6">
+                                    <h3 class="text-lg font-bold uppercase tracking-widest text-white flex items-center gap-3"><i data-lucide="ticket" class="w-6 h-6 text-nexus-info"></i> Tickets Soporte Interno</h3>
+                                </div>
+                                <div class="space-y-4" id="sup-tickets-list">
+                                    <div class="p-4 bg-white/5 border border-white/10 rounded-xl"><div class="flex justify-between"><span class="font-bold text-sm">Cambio de RAM en Servidor 4</span><span class="status-warn text-[8px]">PENDIENTE</span></div><div class="text-[10px] font-mono text-nexus-gray mt-2">Asignado a: Wilfri Green</div></div>
+                                    <div class="p-4 bg-white/5 border border-white/10 rounded-xl"><div class="flex justify-between"><span class="font-bold text-sm">Fallo de Acceso ERP</span><span class="status-ok text-[8px]">RESUELTO</span></div><div class="text-[10px] font-mono text-nexus-gray mt-2">Reportado por: Jan Carlos</div></div>
+                                </div>
+                                <button onclick="simulateProcess('Nuevo Ticket de Soporte Creado')" class="w-full mt-6 py-4 border border-white text-white rounded-xl text-[10px] font-bold uppercase hover:bg-white hover:text-black transition-all">Abrir Ticket Interno</button>
+                            </div>
+                            
+                            <!-- Sistema Billing Automation -->
+                            <div class="liquid-glass p-10 rounded-3xl border border-nexus-danger/40 shadow-[0_0_50px_rgba(255,0,0,0.1)] relative bg-black/80">
+                                <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-nexus-border pb-6 mb-6 gap-4 relative z-10"><div><h3 class="text-lg font-bold uppercase tracking-widest text-white flex items-center gap-3"><i data-lucide="mail-warning" class="w-5 h-5 text-nexus-danger"></i> Motor de Cobros</h3></div></div>
+                                <div class="overflow-x-auto relative z-10"><table class="w-full text-xs"><thead class="bg-black/90"><tr><th>Empresa Cliente</th><th>Estado Facturación</th><th class="text-right">Alerta Automática</th></tr></thead><tbody id="billing-overdue-list"></tbody></table></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================== VISTA 7: RRHH Y LEGAL (Bellarenny) ================== -->
+                <div id="view-hr-dash" class="hidden-view fade-in space-y-10">
+                    <div class="liquid-glass p-12 rounded-3xl relative overflow-hidden">
+                        <div class="absolute -right-20 -top-20 opacity-5 pointer-events-none"><i data-lucide="users" class="w-[400px] h-[400px]"></i></div>
+                        <div class="flex justify-between items-center border-b border-nexus-border pb-8 mb-10 relative z-10"><div><h3 class="text-3xl font-bold uppercase tracking-widest text-white flex items-center gap-4"><i data-lucide="users" class="w-8 h-8"></i> Gestión Humana y Legislación</h3><p class="text-sm text-nexus-gray mt-3 font-mono">Cumplimiento del Código Laboral Dominicano. Expedientes Digitales, Nóminas y Liquidaciones.</p></div></div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-10 mb-10 relative z-10">
+                            <!-- Expedientes Digitales (Expandido) -->
+                            <div class="bg-black/80 p-8 rounded-2xl border border-nexus-border flex flex-col h-full shadow-lg">
+                                <h4 class="font-bold text-sm uppercase tracking-widest mb-6 text-white flex items-center gap-2 border-b border-white/10 pb-4"><i data-lucide="folder-open" class="w-4 h-4 text-nexus-info"></i> Expedientes y Permisos</h4>
+                                <div class="flex-1 overflow-y-auto space-y-3 pr-2" id="hr-employee-list"></div>
+                                <button onclick="simulateProcess('Aprobación de permiso vacacional concedida.')" class="w-full mt-4 py-3 border border-nexus-info text-nexus-info rounded-xl text-[10px] font-bold uppercase hover:bg-nexus-info hover:text-black">Revisar Bandeja de Permisos</button>
+                            </div>
+
+                            <!-- Calculadora Vacaciones -->
+                            <div class="liquid-glass p-8 rounded-2xl border border-nexus-border hover:border-white/20 transition-colors shadow-lg">
+                                <h4 class="font-bold text-sm uppercase tracking-widest mb-6 text-white flex items-center gap-2 border-b border-white/10 pb-4"><i data-lucide="calendar-check" class="w-4 h-4 text-nexus-success"></i> Calculadora Vacaciones</h4>
+                                <div class="space-y-6">
+                                    <div><label class="block text-[10px] uppercase text-nexus-gray mb-2 font-bold">Colaborador Seleccionado</label><input type="text" class="w-full nexus-input p-4 rounded-xl font-bold bg-[#111]" value="Carlos Manuel Tejada"></div>
+                                    <div><label class="block text-[10px] uppercase text-nexus-gray mb-2 font-bold">Tiempo Trabajado (Meses)</label><input type="number" id="hr-months" class="w-full nexus-input p-4 rounded-xl font-mono text-2xl text-center" value="12" oninput="calcVacations()"></div>
+                                    <div class="p-6 border border-white/20 rounded-xl bg-white/5 text-center mt-4"><div class="text-[10px] uppercase tracking-widest text-nexus-gray mb-3 font-bold">Días Otorgados Por Ley</div><div class="text-6xl font-extrabold font-mono text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.4)]" id="hr-vacation-days">14 DÍAS</div></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Calculadora Liquidaciones -->
+                            <div class="bg-black/80 p-8 rounded-2xl border border-nexus-border shadow-lg">
+                                <h4 class="font-bold text-sm uppercase tracking-widest mb-6 text-white flex items-center gap-2 border-b border-white/10 pb-4"><span><i data-lucide="calculator" class="w-4 h-4 text-nexus-warning"></i> Liquidación Final</span></h4>
+                                <div class="space-y-6">
+                                    <div class="grid grid-cols-2 gap-4"><div><label class="block text-[10px] uppercase text-nexus-gray mb-2 font-bold">Salario (RD$)</label><input type="number" id="liq-salary" class="w-full nexus-input p-3.5 rounded-lg text-base font-mono font-bold bg-[#111]" value="35000"></div><div><label class="block text-[10px] uppercase text-nexus-gray mb-2 font-bold">Años Empresa</label><input type="number" id="liq-years" class="w-full nexus-input p-3.5 rounded-lg text-base font-mono font-bold text-center bg-[#111]" value="2"></div></div>
+                                    <div class="grid grid-cols-2 gap-4 pt-2"><div class="bg-white/5 p-3 rounded border border-white/10"><label class="flex items-center gap-3 text-[10px] uppercase text-nexus-lightgray font-bold cursor-pointer"><input type="checkbox" id="liq-preaviso" checked class="w-4 h-4"> Preaviso</label></div><div class="bg-white/5 p-3 rounded border border-white/10"><label class="flex items-center gap-3 text-[10px] uppercase text-nexus-lightgray font-bold cursor-pointer"><input type="checkbox" id="liq-cesantia" checked class="w-4 h-4"> Cesantía</label></div></div>
+                                    <button onclick="calcLiquidacion()" class="w-full py-4 border-2 border-white text-white font-bold uppercase tracking-widest text-[10px] rounded-xl hover:bg-white hover:text-black mt-2 transition-colors">Procesar Cálculo Legal</button>
+                                    <div class="p-6 border border-nexus-border rounded-xl bg-black text-center mt-2 shadow-inner"><div class="text-[10px] uppercase tracking-widest text-nexus-gray mb-2 font-bold">Total a Pagar</div><div class="text-3xl font-bold font-mono text-white" id="liq-total">RD$ 0.00</div></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="viewExcel('DOC-NOMINA')" class="w-full py-6 bg-white text-black font-bold uppercase tracking-widest text-xs rounded-2xl hover:bg-gray-300 shadow-[0_0_30px_rgba(255,255,255,0.2)] transition-all relative z-10 liquid-glass hover:text-white">
+                            <i data-lucide="table" class="w-5 h-5 inline mr-3"></i> Abrir Mega-Hoja de Cálculo: Nómina de Personal y Cargas
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ================== VISTAS CRM (Bases de Datos) ================== -->
+                <div id="view-clients" class="hidden-view fade-in space-y-10">
+                    <div class="liquid-glass p-12 rounded-3xl">
+                        <div class="flex flex-col md:flex-row justify-between items-center gap-8 mb-10 border-b border-nexus-border pb-8"><h3 class="text-2xl font-bold uppercase tracking-widest text-white flex items-center gap-4"><i data-lucide="database" class="w-6 h-6 text-nexus-gray"></i> Global CRM: Base de Clientes</h3></div>
+                        <div class="flex flex-col md:flex-row justify-between items-center gap-8 mb-10">
+                            <div class="relative w-full md:w-1/2 group"><i data-lucide="search" class="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-nexus-gray group-focus-within:text-white transition-colors"></i><input type="text" id="search-client" class="w-full nexus-input pl-14 pr-6 py-5 rounded-2xl text-sm font-mono shadow-inner" placeholder="Buscar Empresa o Contacto..." onkeyup="renderClients()"></div>
+                            <div class="flex gap-4 w-full md:w-auto"><button onclick="exportCSV('clients')" class="flex-1 md:flex-none px-8 py-5 border-2 border-white text-white rounded-2xl text-[10px] font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all"><i data-lucide="download" class="w-4 h-4 inline mr-2"></i> Exportar CSV</button><button onclick="openModal('modal-client')" class="flex-1 md:flex-none px-8 py-5 bg-white text-black rounded-2xl text-[10px] font-bold uppercase tracking-widest hover:bg-gray-300 shadow-[0_0_20px_rgba(255,255,255,0.4)] transition-all liquid-glass hover:text-white"><i data-lucide="plus" class="w-4 h-4 inline mr-2"></i> Nuevo Registro</button></div>
+                        </div>
+                        <div class="overflow-x-auto rounded-2xl border border-nexus-border shadow-2xl"><table class="w-full text-sm text-left"><thead class="bg-black"><tr><th>ID_SYS</th><th>Empresa Registrada (RD)</th><th>Servicio Principal</th><th>Facturación</th><th class="text-right">Edición</th></tr></thead><tbody id="clients-tbody"></tbody></table></div>
+                    </div>
+                </div>
+
+                <div id="view-services" class="hidden-view fade-in space-y-10">
+                    <div class="flex flex-col md:flex-row justify-between items-center gap-8 liquid-glass p-10 rounded-3xl">
+                        <div class="flex items-center gap-4 w-full md:w-auto"><i data-lucide="filter" class="w-5 h-5 text-nexus-gray"></i><select id="filter-service" class="nexus-input px-8 py-5 rounded-2xl text-xs font-bold uppercase tracking-widest w-full md:w-auto shadow-inner" onchange="renderServices()"><option value="all">TODOS LOS DESPLIEGUES</option><option value="Activo">SOLO ACTIVOS</option><option value="Completado">TAREAS COMPLETADAS</option></select></div>
+                        <button onclick="openModal('modal-service')" class="px-10 py-5 bg-white text-black font-bold rounded-2xl text-[11px] uppercase tracking-widest hover:bg-gray-300 w-full md:w-auto shadow-[0_0_25px_rgba(255,255,255,0.4)] transition-all liquid-glass hover:text-white"><i data-lucide="layers" class="w-4 h-4 inline mr-2"></i> Crear Nuevo Servicio (Contrato)</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8" id="services-grid"></div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ==========================================================================
+         MODALES DE INTERACCIÓN, FORMULARIOS Y DOCUMENTOS DIGITALES
+         ========================================================================== -->
+    
+    <!-- Modal: Formulario Registro Cliente -->
+    <div id="modal-client" class="fixed inset-0 z-[60] hidden-view items-center justify-center bg-black/95 backdrop-blur-xl p-4 fade-in">
+        <div class="w-full max-w-3xl liquid-glass p-14 rounded-[2rem] border border-white/30 shadow-[0_0_100px_rgba(255,255,255,0.1)] relative overflow-hidden">
+            <div class="absolute right-0 top-0 w-32 h-full bg-gradient-to-l from-white/5 to-transparent pointer-events-none"></div>
+            <button onclick="closeModal('modal-client')" class="absolute top-8 right-8 text-nexus-gray hover:text-white transition-colors z-10"><i data-lucide="x" class="w-8 h-8"></i></button>
+            <h3 class="text-3xl font-bold mb-10 uppercase tracking-widest border-b border-white/20 pb-6 text-white glow-text flex items-center gap-4 relative z-10" id="client-modal-title"><i data-lucide="briefcase" class="w-8 h-8"></i> Formulario: Nuevo Cliente</h3>
+            <form id="form-client" class="space-y-8 relative z-10">
+                <input type="hidden" id="client-id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div><label class="block text-[10px] uppercase tracking-widest text-nexus-lightgray mb-2 font-bold">Representante / Contacto</label><input type="text" id="client-name" class="w-full nexus-input p-4 rounded-xl text-sm" required></div>
+                    <div><label class="block text-[10px] uppercase tracking-widest text-nexus-lightgray mb-2 font-bold">Empresa / Razón Social</label><input type="text" id="client-company" class="w-full nexus-input p-4 rounded-xl text-sm" required></div>
+                    <div><label class="block text-[10px] uppercase tracking-widest text-nexus-lightgray mb-2 font-bold">Email Corporativo</label><input type="email" id="client-email" class="w-full nexus-input p-4 rounded-xl text-sm font-mono" required></div>
+                    <div><label class="block text-[10px] uppercase tracking-widest text-nexus-lightgray mb-2 font-bold">Forma de Pago Convenida</label><select id="client-payment" class="w-full nexus-input p-4 rounded-xl text-sm font-bold"><option value="Transferencia Bancaria">Transferencia Bancaria (ACH)</option><option value="Pago Telemático Seguro">Pago Telemático Seguro (Web)</option><option value="Cheque Certificado">Cheque Físico Certificado</option></select></div>
+                    <div class="md:col-span-2"><label class="block text-[10px] uppercase tracking-widest text-nexus-lightgray mb-2 font-bold">Estado de Cuenta / Suscripción</label><select id="client-billing" class="w-full nexus-input p-4 rounded-xl text-sm font-bold"><option value="Al Día">FACTURACIÓN AL DÍA (Activo)</option><option value="Atrasado">ATRASADO (Requiere Aviso)</option><option value="Suspendido">SUSPENDIDO (Restringido por CEO)</option></select></div>
+                </div>
+                <div class="pt-8 flex justify-end gap-5 mt-8 border-t border-nexus-border">
+                    <button type="button" onclick="closeModal('modal-client')" class="px-8 py-4 border border-nexus-border rounded-xl text-[10px] uppercase tracking-widest hover:bg-white/10 font-bold transition-colors">Cancelar</button>
+                    <button type="submit" class="px-10 py-4 bg-white text-black font-bold rounded-xl text-[11px] uppercase tracking-widest hover:bg-gray-300 shadow-[0_0_20px_rgba(255,255,255,0.4)] transition-all">Guardar en Base de Datos</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Creador de Usuarios (NUEVO) -->
+    <div id="modal-create-user" class="fixed inset-0 z-[60] hidden-view items-center justify-center bg-black/95 backdrop-blur-xl p-4 fade-in">
+        <div class="w-full max-w-xl liquid-glass p-10 rounded-[2rem] border border-white/30 shadow-[0_0_80px_rgba(255,255,255,0.2)] relative flex flex-col">
+            <button onclick="closeModal('modal-create-user')" class="absolute top-6 right-6 text-white hover:text-gray-300"><i data-lucide="x" class="w-8 h-8"></i></button>
+            <h3 class="text-2xl font-bold uppercase tracking-widest text-white glow-text mb-6 border-b border-white/20 pb-4"><i data-lucide="user-plus" class="w-6 h-6 inline mr-3"></i> Crear Perfil Sistema</h3>
+            <div class="space-y-6">
+                <div><label class="block text-[10px] uppercase tracking-widest text-nexus-lightgray mb-2 font-bold">Nombre Completo</label><input type="text" id="new-user-name" class="w-full nexus-input p-4 rounded-xl text-sm font-bold" placeholder="Ej: Juan Pérez"></div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-[10px] uppercase tracking-widest text-nexus-lightgray mb-2 font-bold">ID Corporativo (Login)</label><input type="text" id="new-user-id" class="w-full nexus-input p-4 rounded-xl text-sm font-mono" placeholder="Ej: Juan"></div>
+                    <div><label class="block text-[10px] uppercase tracking-widest text-nexus-lightgray mb-2 font-bold">Contraseña Cifrada</label><input type="text" id="new-user-pass" class="w-full nexus-input p-4 rounded-xl text-sm font-mono" placeholder="Ej: Juan123"></div>
+                </div>
+                <div><label class="block text-[10px] uppercase tracking-widest text-nexus-lightgray mb-2 font-bold">Cargo / Rol Asignado</label><input type="text" id="new-user-role" class="w-full nexus-input p-4 rounded-xl text-sm" placeholder="Ej: Analista de Redes"></div>
+                <button onclick="simulateProcess('Perfil de usuario creado e inyectado en Base de Datos.')" class="w-full py-4 mt-4 bg-white text-black font-bold rounded-xl text-[11px] uppercase tracking-widest hover:bg-gray-300 transition-all">Generar y Autorizar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Creador de Documentos Web -->
+    <div id="modal-create-doc" class="fixed inset-0 z-[60] hidden-view items-center justify-center bg-black/95 backdrop-blur-xl p-4 fade-in">
+        <div class="w-full max-w-4xl liquid-glass p-10 rounded-3xl border border-white/30 shadow-[0_0_80px_rgba(255,255,255,0.2)] relative flex flex-col h-[80vh]">
+            <div class="flex justify-between items-center border-b border-nexus-border pb-6 mb-6">
+                <h3 class="text-2xl font-bold uppercase tracking-widest text-white glow-text flex items-center gap-3"><i data-lucide="file-edit" class="w-7 h-7 text-nexus-info"></i> Creador de Documentos (Upload)</h3>
+                <button onclick="closeModal('modal-create-doc')" class="text-white hover:text-gray-300"><i data-lucide="x" class="w-8 h-8"></i></button>
+            </div>
+            <div class="flex gap-6 mb-6"><div class="flex-1"><label class="block text-[10px] uppercase tracking-widest text-nexus-lightgray mb-2 font-bold">Título del Documento</label><input type="text" id="new-doc-title" class="w-full nexus-input p-4 rounded-xl text-sm font-bold" placeholder="Ej: Reporte Auditoría Mayo"></div><div class="w-1/3"><label class="block text-[10px] uppercase tracking-widest text-nexus-lightgray mb-2 font-bold">Formato Base</label><select id="new-doc-format" class="w-full nexus-input p-4 rounded-xl text-sm font-bold"><option value="Word">Documento Texto (.docx)</option><option value="Excel">Hoja de Cálculo (.xlsx)</option></select></div></div>
+            <div class="flex-1 flex flex-col relative"><label class="block text-[10px] uppercase tracking-widest text-nexus-lightgray mb-2 font-bold">Contenido Principal (Editor Cifrado / CSV)</label><textarea id="new-doc-content" class="w-full flex-1 nexus-input p-6 rounded-xl text-sm font-mono leading-relaxed bg-black/80 resize-none shadow-inner" placeholder="Escriba aquí el contenido de su documento. Si eligió Excel, escriba datos separados por comas (CSV)."></textarea></div>
+            <div class="mt-8 flex justify-between items-center border-t border-nexus-border pt-6"><div class="text-[10px] text-nexus-gray font-mono"><i data-lucide="info" class="w-3 h-3 inline"></i> El documento se encriptará automáticamente en el gestor de archivos.</div><div class="flex gap-4"><button onclick="downloadNewDoc()" class="px-6 py-4 border-2 border-nexus-info text-nexus-info font-bold rounded-xl text-[10px] uppercase tracking-widest hover:bg-nexus-info hover:text-black transition-all flex items-center gap-2"><i data-lucide="download" class="w-4 h-4"></i> Descargar Local</button><button onclick="saveNewDoc()" class="px-8 py-4 bg-white text-black font-bold rounded-xl text-[11px] uppercase tracking-widest hover:bg-gray-300 shadow-[0_0_20px_rgba(255,255,255,0.4)] transition-all flex items-center gap-2 liquid-glass hover:text-white"><i data-lucide="save" class="w-4 h-4"></i> Guardar en Servidor</button></div></div>
+        </div>
+    </div>
+
+    <!-- Modal VISOR DOCUMENTOS (Word/PDF Oficial) -->
+    <div id="modal-viewer" class="fixed inset-0 z-[70] hidden-view items-center justify-center bg-black/95 backdrop-blur-xl p-4 fade-in">
+        <div class="w-full max-w-5xl doc-page relative shadow-[0_0_80px_rgba(255,255,255,0.2)] flex flex-col">
+            <div class="flex justify-between items-center mb-6 border-b-4 border-black pb-6 relative">
+                <div class="flex items-center gap-4">
+                    <i data-lucide="shield" class="w-12 h-12 text-black"></i>
+                    <div><h1 class="text-3xl font-extrabold uppercase tracking-[0.1em] font-sans text-black" id="doc-title-header">NEXUS SECURITY SRL</h1><p class="text-[10px] tracking-[0.3em] font-bold text-gray-600 font-sans">DOCUMENTO OFICIAL DIGITALIZADO</p></div>
+                </div>
+                <div class="flex gap-3 relative z-20">
+                    <button id="btn-download-viewer" class="px-6 py-3 bg-black text-white font-bold text-xs uppercase tracking-widest rounded shadow-md hover:bg-gray-800 transition-colors flex items-center gap-2"><i data-lucide="download" class="w-4 h-4"></i> Descargar Físico</button>
+                    <button onclick="closeModal('modal-viewer')" class="bg-gray-200 p-3 rounded hover:bg-gray-300 transition-colors shadow-md"><i data-lucide="x" class="w-5 h-5 text-black"></i></button>
+                </div>
+            </div>
+            <div class="flex-1 overflow-y-auto space-y-6 text-lg leading-relaxed text-justify px-4 pb-20" id="viewer-content"></div>
+            <div class="doc-seal"><i data-lucide="fingerprint" class="text-black w-12 h-12 mb-1"></i><span class="leading-tight">CERTIFICADO<br>NEXUS-SEC<br>HASH-256</span></div>
+        </div>
+    </div>
+
+    <!-- Modal VISOR EXCEL (EMULADOR WEB MEGA-PRO) -->
+    <div id="modal-excel-viewer" class="fixed inset-0 z-[70] hidden-view items-center justify-center bg-black/95 backdrop-blur-xl p-4 fade-in">
+        <div class="w-full max-w-[95vw] xl:max-w-[90vw] bg-[#f3f3f3] rounded-xl overflow-hidden flex flex-col h-[90vh] shadow-[0_0_60px_rgba(255,255,255,0.3)] border border-gray-400">
+            <div class="bg-[#185c37] color-white px-5 py-3 text-white font-bold flex justify-between items-center shadow-md z-10">
+                <div class="flex items-center gap-4"><div class="bg-white p-1.5 rounded"><i data-lucide="table" class="w-5 h-5 text-[#185c37]"></i></div><span id="excel-title" class="tracking-wider font-sans text-lg">Mega-Hoja de Cálculo</span></div>
+                <div class="flex items-center gap-4">
+                    <button id="btn-download-excel" class="px-4 py-2 bg-white text-[#185c37] font-bold text-xs uppercase tracking-widest rounded shadow-md hover:bg-gray-200 transition-colors flex items-center gap-2"><i data-lucide="download" class="w-4 h-4"></i> Descargar .XLS</button>
+                    <span class="text-xs bg-black/20 px-3 py-1.5 rounded-full font-sans tracking-widest uppercase ml-4">Autosaved</span>
+                    <button onclick="closeModal('modal-excel-viewer')" class="hover:bg-white/20 p-2 rounded transition-colors ml-2"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+            </div>
+            <div class="bg-[#f3f3f3] py-1 border-b border-[#c0c0c0] flex gap-2 shadow-sm z-10 px-2"><div class="font-sans text-[#185c37] font-bold bg-[#185c37]/10 rounded px-4 py-1.5 cursor-pointer">Archivo</div><div class="font-sans font-bold bg-white border border-[#ccc] px-4 py-1.5 rounded cursor-pointer">Inicio</div><div class="font-sans font-bold hover:bg-gray-200 px-4 py-1.5 rounded cursor-pointer text-gray-700">Fórmulas</div></div>
+            <div class="bg-white p-1 border-b border-[#d4d4d4] flex items-center font-mono text-sm"><div class="font-bold text-gray-500 w-10 text-center border-r border-gray-300">fx</div><input type="text" class="flex-1 outline-none text-gray-700 bg-transparent px-3" value="=SUMA(A1:Z99)" readonly></div>
+            <div class="flex-1 overflow-auto bg-[#e6e6e6] p-0 relative">
+                <div id="excel-content" class="min-w-max bg-white"></div>
+            </div>
+            <div class="bg-[#f3f3f3] border-t border-[#c0c0c0] flex px-2 py-1 text-xs font-sans text-gray-600 items-center">
+                <i data-lucide="plus" class="w-3 h-3 mx-2 cursor-pointer"></i>
+                <div class="bg-white px-6 py-1.5 font-bold text-[#185c37] border-b-2 border-[#185c37] shadow-sm cursor-pointer" id="excel-sheet-name">Hoja 1</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Otros Modales (Servicio, Pago, Acta, Web Forms, Albarán, Email) -->
+    <div id="modal-service" class="fixed inset-0 z-[60] hidden-view items-center justify-center bg-black/95 backdrop-blur-xl p-4 fade-in"><div class="w-full max-w-3xl liquid-glass p-14 rounded-[2rem] border border-white/30 shadow-[0_0_80px_rgba(255,255,255,0.1)] relative"><button onclick="closeModal('modal-service')" class="absolute top-8 right-8 text-nexus-gray hover:text-white transition-colors"><i data-lucide="x" class="w-8 h-8"></i></button><h3 class="text-3xl font-bold mb-10 uppercase tracking-widest border-b border-white/20 pb-6 text-white glow-text flex items-center gap-4"><i data-lucide="server" class="w-8 h-8"></i> Configurar Despliegue</h3><form id="form-service" class="space-y-8"><input type="hidden" id="service-id"><div class="grid grid-cols-1 md:grid-cols-2 gap-8"><div class="md:col-span-2"><label class="block text-[10px] uppercase tracking-widest text-nexus-lightgray mb-2 font-bold">Nomenclatura del Servicio</label><input type="text" id="service-name" class="w-full nexus-input p-5 rounded-xl text-sm font-bold" required></div><div class="md:col-span-2"><label class="block text-[10px] uppercase tracking-widest text-nexus-lightgray mb-2 font-bold">Asignar a Cliente</label><select id="service-client" class="w-full nexus-input p-5 rounded-xl text-sm font-bold" required></select></div><div><label class="block text-[10px] uppercase tracking-widest text-nexus-lightgray mb-2 font-bold">Costo Mensual (RD$)</label><input type="number" id="service-price" class="w-full nexus-input p-5 rounded-xl text-xl font-mono font-bold" required></div><div><label class="block text-[10px] uppercase tracking-widest text-nexus-lightgray mb-2 font-bold">Estado</label><select id="service-status" class="w-full nexus-input p-5 rounded-xl text-sm font-bold tracking-wide"><option value="Activo">OPERATIVO (Activo)</option><option value="Completado">FINALIZADO</option></select></div></div><div class="pt-8 flex justify-end gap-5 mt-8 border-t border-nexus-border"><button type="submit" class="px-10 py-4 bg-white text-black font-bold rounded-xl text-[11px] uppercase tracking-widest hover:bg-gray-300">Deploy</button></div></form></div></div>
+    <div id="modal-pago" class="fixed inset-0 z-[60] hidden-view items-center justify-center bg-black/95 backdrop-blur-xl p-4 fade-in"><div class="w-full max-w-md liquid-glass p-10 rounded-[2rem] border border-white/30 text-center relative"><button onclick="closeModal('modal-pago')" class="absolute top-6 right-6 text-nexus-gray hover:text-white"><i data-lucide="x"></i></button><div class="w-24 h-24 rounded-full border-2 border-white flex items-center justify-center mb-8 shadow-[0_0_30px_#fff] mx-auto bg-black/50"><i data-lucide="credit-card" class="w-10 h-10 text-white"></i></div><h3 class="text-2xl font-bold mb-3 uppercase tracking-widest text-white glow-text">Portal Telemático</h3><p class="text-xs text-nexus-lightgray mb-8 border-b border-white/10 pb-8 leading-relaxed">Verificación de cobro online. Generará comprobante con sello criptográfico Hash-256 para el cliente.</p><div class="space-y-6 text-left"><div><label class="block text-[10px] uppercase text-nexus-lightgray mb-2 font-bold text-center">Cliente en Línea</label><input type="text" class="w-full nexus-input p-4 rounded-xl font-bold text-center text-sm bg-black/50" value="Cliente No Registrado (Llamada)" readonly></div><div><label class="block text-[10px] uppercase text-nexus-lightgray mb-2 font-bold text-center">Monto a Transar (RD$)</label><input type="number" id="pago-monto" class="w-full nexus-input p-5 rounded-xl font-mono text-2xl font-bold text-center" placeholder="15000"></div><button onclick="procesarPago()" class="w-full py-5 mt-8 bg-white text-black font-bold rounded-xl text-[11px] uppercase tracking-widest hover:bg-gray-300 shadow-[0_0_25px_rgba(255,255,255,0.4)] transition-all liquid-glass hover:text-white">Procesar e Imprimir</button></div></div></div>
+    <div id="modal-comprobante" class="fixed inset-0 z-[70] hidden-view items-center justify-center bg-black/95 backdrop-blur-xl p-4 fade-in"><div class="w-full max-w-lg receipt-card shadow-[0_0_80px_rgba(255,255,255,0.4)] relative"><button onclick="closeModal('modal-comprobante')" class="absolute top-6 right-6 text-black font-bold text-xl hover:scale-110 transition-transform"><i data-lucide="x"></i></button><div class="text-center mb-8 border-b-2 border-dashed border-gray-400 pb-8 mt-2"><i data-lucide="shield-check" class="w-12 h-12 mx-auto mb-3 text-black"></i><h2 class="text-3xl font-extrabold uppercase tracking-widest mb-2 font-sans">NEXUS SECURITY</h2><p class="text-sm text-gray-600 font-bold uppercase tracking-widest">COMPROBANTE ELECTRÓNICO</p><p class="text-[10px] font-bold mt-3 font-sans">RNC: 1-31-98765-4 | 809-555-NEXUS</p></div><div class="space-y-4 text-sm mb-8 font-bold bg-gray-100 p-6 rounded-lg"><div class="flex justify-between border-b border-gray-300 pb-2"><span>FECHA TRANS.:</span> <span id="comp-fecha">--</span></div><div class="flex justify-between border-b border-gray-300 pb-2 pt-2"><span>TICKET REF.:</span> <span>TK-8991</span></div><div class="flex justify-between border-b border-gray-300 pb-2 pt-2"><span>CLIENTE:</span> <span>Consumidor Final</span></div><div class="flex justify-between pt-2"><span>VÍA DE PAGO:</span> <span>Pasarela Web Telemática</span></div></div><div class="border-t-2 border-b-2 border-solid border-black py-6 mb-8 bg-gray-50"><div class="flex justify-between items-center px-4"><span class="font-extrabold text-xl">TOTAL PAGADO:</span><span class="font-bold text-3xl font-mono" id="comp-monto">RD$ 0.00</span></div></div><div class="text-center bg-gray-100 p-6 rounded-lg"><div class="w-full flex justify-center mb-3"><i data-lucide="qr-code" class="w-24 h-24 text-black"></i></div><p class="text-[10px] text-gray-700 break-words font-bold font-sans">HASH-256: 9a3b2c1df8e7d6c5b4a3<br>Sello Electrónico Aplicado</p></div><button class="w-full mt-8 bg-black text-white font-bold py-5 uppercase tracking-widest text-xs rounded-xl hover:bg-gray-800 transition-colors shadow-xl" onclick="showToast('Enviado correo electrónico encriptado', 'success'); closeModal('modal-comprobante');">Imprimir Recibo / Enviar Email</button></div></div>
+    <div id="modal-albaran" class="fixed inset-0 z-[60] hidden-view items-center justify-center bg-black/95 backdrop-blur-xl p-4 fade-in"><div class="w-full max-w-xl liquid-glass p-12 rounded-[2rem] border border-white/30 shadow-[0_0_50px_rgba(255,255,255,0.1)] relative"><button onclick="closeModal('modal-albaran')" class="absolute top-8 right-8 text-nexus-gray hover:text-white transition-colors"><i data-lucide="x" class="w-6 h-6"></i></button><h3 class="text-3xl font-bold mb-8 uppercase tracking-widest text-white glow-text border-b border-white/20 pb-6 flex items-center gap-4"><i data-lucide="package" class="w-8 h-8"></i> Generar Albarán Ops</h3><div class="space-y-6"><div><label class="block text-[10px] uppercase text-nexus-lightgray mb-2 font-bold">Cliente Destino</label><input type="text" id="alb-cliente" class="w-full nexus-input p-4 rounded-xl text-sm" placeholder="Ej: Hotel Bahía"></div><div><label class="block text-[10px] uppercase text-nexus-lightgray mb-2 font-bold">Hardware / Insumo Logístico</label><input type="text" id="alb-prod" class="w-full nexus-input p-4 rounded-xl text-sm" placeholder="Ej: Servidor Rack + 5 Cámaras"></div><button onclick="crearAlbaran()" class="w-full py-5 mt-6 bg-white text-black font-bold rounded-xl text-[11px] uppercase tracking-widest hover:bg-gray-300 shadow-[0_0_20px_rgba(255,255,255,0.4)] transition-all">Registrar Aprovisionamiento</button></div></div></div>
+    <div id="modal-acta" class="fixed inset-0 z-[60] hidden-view items-center justify-center bg-black/95 backdrop-blur-xl p-4 fade-in"><div class="w-full max-w-3xl liquid-glass p-12 rounded-[2rem] border border-white/30 shadow-[0_0_80px_rgba(255,255,255,0.1)] relative"><button onclick="closeModal('modal-acta')" class="absolute top-8 right-8 text-nexus-gray hover:text-white transition-colors"><i data-lucide="x" class="w-8 h-8"></i></button><h3 class="text-3xl font-bold mb-4 uppercase tracking-widest text-white glow-text flex items-center gap-4"><i data-lucide="file-signature" class="w-8 h-8"></i> Acta de Resolución Formal</h3><p class="text-sm text-nexus-gray border-b border-white/10 pb-8 mb-8">Procedimiento Legal Interno: Negociación y Ajuste de Contrato.</p><div class="bg-black/90 p-10 rounded-2xl border border-nexus-border mb-8 shadow-inner relative overflow-hidden"><i data-lucide="quote" class="w-16 h-16 text-white/5 absolute top-5 left-5"></i><p class="text-base text-nexus-lightgray font-serif mb-8 leading-loose relative z-10">"La empresa Nexus Security SRL acuerda proceder a una negociación justa: el empleado recibirá el pago correspondiente al cálculo correcto de sus vacaciones y se ajustará su horario de trabajo según las restricciones establecidas originalmente. Nos comprometemos a reforzar la política de conciliación en todos los niveles."</p><div class="flex gap-4 border-t border-white/20 pt-6 text-xs font-bold text-white uppercase tracking-widest relative z-10 flex-col sm:flex-row justify-between"><span>Firma Autorizada: Lianys (CEO)</span><span class="text-nexus-gray">Colaborador: Carlos Tejada</span></div></div><button onclick="simulateProcess('Acta Criptográfica Firmada y Archivada en Base de Datos')" class="w-full py-5 bg-white text-black font-bold rounded-xl text-[11px] uppercase tracking-widest hover:bg-gray-300 shadow-[0_0_25px_rgba(255,255,255,0.4)] transition-all">Firmar Digitalmente y Aplicar</button></div></div>
+    <div id="modal-email-warning" class="fixed inset-0 z-[70] hidden-view items-center justify-center bg-black/95 backdrop-blur-xl p-4 fade-in"><div class="w-full max-w-2xl email-template shadow-[0_0_80px_rgba(255,0,0,0.4)] relative border-2 border-[#ff0000] bg-black rounded-2xl"><button onclick="closeModal('modal-email-warning')" class="absolute top-5 right-5 text-white hover:text-gray-300 font-bold z-10"><i data-lucide="x" class="w-8 h-8"></i></button><div class="relative overflow-hidden bg-gradient-to-r from-red-600 to-red-900 p-8 text-center"><i data-lucide="alert-triangle" class="w-20 h-20 text-white mx-auto mb-4 relative z-10 animate-pulse"></i><h2 class="text-4xl font-extrabold uppercase tracking-widest relative z-10 drop-shadow-md">Aviso de Suspensión</h2></div><div class="p-10"><h3 class="text-2xl font-bold mb-6">Estimado cliente, su infraestructura está en riesgo inminente.</h3><p class="text-gray-300 text-lg mb-8 leading-relaxed font-serif">Nuestros sistemas auditan que su suscripción al servicio de <strong>Ciberseguridad y Monitoreo</strong> se encuentra en estado <span class="text-red-500 font-bold bg-red-500/10 px-2 rounded">ATRASADO</span>. Para evitar la suspensión automática (Kill Switch) de los firewalls que protegen su empresa, actualice su método de pago inmediatamente.</p><div class="bg-[#111111] p-8 rounded-xl mb-10 border border-[#333] shadow-inner"><div class="flex justify-between items-center mb-4 border-b border-[#333] pb-4"><span class="text-gray-400 uppercase text-xs font-bold tracking-widest">Empresa Objetivo:</span><span id="em-company" class="font-bold text-lg">--</span></div><div class="flex justify-between items-center"><span class="text-gray-400 uppercase text-xs font-bold tracking-widest">Monto Vencido:</span><span id="em-amount" class="font-bold font-mono text-red-500 text-2xl glow-red">--</span></div></div><button onclick="simulateProcess('Aviso Oficial de Suspensión Enviado.')" class="w-full bg-[#ff0000] text-white font-extrabold py-6 rounded-xl text-sm uppercase tracking-[0.2em] hover:bg-[#cc0000] transition-colors shadow-[0_0_20px_rgba(255,0,0,0.5)]">Confirmar Envío de Email</button></div></div></div>
+    <div id="modal-web-forms" class="fixed inset-0 z-[60] hidden-view items-center justify-center bg-black/95 backdrop-blur-xl p-4 fade-in"><div class="w-full max-w-5xl liquid-glass p-12 rounded-3xl border border-white/30 shadow-[0_0_80px_rgba(255,255,255,0.1)] relative"><button onclick="closeModal('modal-web-forms')" class="absolute top-8 right-8 text-nexus-gray hover:text-white transition-colors"><i data-lucide="x" class="w-8 h-8"></i></button><h3 class="text-3xl font-bold mb-8 uppercase tracking-widest text-white glow-text border-b border-white/20 pb-6 flex items-center gap-4"><i data-lucide="globe" class="w-8 h-8 text-nexus-info"></i> Base de Solicitudes Web (Leads)</h3><div class="overflow-x-auto rounded-xl border border-nexus-border shadow-inner bg-black/50"><table class="w-full text-sm text-left"><thead class="bg-black/90"><tr><th>Fecha Captura</th><th>Empresa Prospecto</th><th>Servicio Solicitado</th><th>Método de Pago Preferido</th><th class="text-right">Acción CRM</th></tr></thead><tbody><tr><td class="font-mono text-xs text-nexus-lightgray">Hoy 09:30</td><td class="font-bold text-white text-base">Constructora Bisonó</td><td class="text-nexus-lightgray">Protección de Nodos Físicos</td><td class="font-bold text-nexus-success">Pago Telemático Web</td><td class="text-right"><button onclick="showToast('Lead convertido y pasado a Operaciones.', 'success')" class="text-[10px] uppercase border-2 border-white px-4 py-2 rounded-lg hover:bg-white hover:text-black font-bold tracking-widest transition-all">Convertir</button></td></tr><tr><td class="font-mono text-xs text-nexus-lightgray">Ayer 15:45</td><td class="font-bold text-white text-base">Lumina Soul Hotel</td><td class="text-nexus-lightgray">Auditoría Pentesting Completa</td><td class="font-bold text-nexus-info">Transferencia Bancaria</td><td class="text-right"><button class="text-[10px] uppercase bg-white/10 px-4 py-2 rounded-lg cursor-not-allowed text-nexus-gray font-bold tracking-widest">Procesado</button></td></tr><tr><td class="font-mono text-xs text-nexus-lightgray">Mar 22 10:10</td><td class="font-bold text-white text-base">Colegio San Judas</td><td class="text-nexus-lightgray">Monitoreo Perimetral Básico</td><td class="font-bold text-nexus-warning">Cheque Físico</td><td class="text-right"><button onclick="showToast('Lead convertido.', 'success')" class="text-[10px] uppercase border-2 border-white px-4 py-2 rounded-lg hover:bg-white hover:text-black font-bold tracking-widest transition-all">Convertir</button></td></tr></tbody></table></div></div></div>
+
+    <!-- ==========================================================================
+         LÓGICA JAVASCRIPT MEGA PRO (ERP ENGINE V17.0 - ULTIMATE)
+         ========================================================================== -->
+    <script>
+        lucide.createIcons();
+
+        // 1. SISTEMA DE ROLES Y USUARIOS
+        const systemUsers = [
+            { id: 'Lianys', pass: 'Lianys123', name: 'Lianys Cordero', role: 'CEO / Directora General', initials: 'LC', views: ['ceo-dash', 'cto-dash', 'ops-dash', 'ciso-dash', 'mkt-dash', 'sup-dash', 'hr-dash', 'clients', 'services'] }, 
+            { id: 'Wilfri', pass: 'Wilfri123', name: 'Wilfri Green', role: 'Director de Tecnología (CTO)', initials: 'WG', views: ['cto-dash', 'services'] },
+            { id: 'Fran', pass: 'Fran123', name: 'Fran Ferrera', role: 'Gerente de Operaciones', initials: 'FF', views: ['ops-dash', 'clients', 'services'] },
+            { id: 'Melany', pass: 'Melany123', name: 'Melany Forchue', role: 'Seguridad Información (CISO)', initials: 'MF', views: ['ciso-dash', 'services'] },
+            { id: 'Jan', pass: 'Jan123', name: 'Jan Carlos', role: 'Marketing & Relaciones', initials: 'JC', views: ['mkt-dash', 'clients'] },
+            { id: 'Bellarenny', pass: 'Bellarenny123', name: 'Bellarenny D.', role: 'Soporte y RRHH', initials: 'BD', views: ['sup-dash', 'hr-dash', 'clients'] }
+        ];
+
+        // 2. BASE DE DATOS MASIVA Y REALISTA (V17)
+        const defaultData = {
+            clients: [
+                { id: 'NX-C-001', name: 'Camila Palomino', company: 'Lumina Soul Hotel', phone: '809-555-0101', email: 'gerencia@luminasoul.com', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2026-04-15', status: 'Activo' },
+                { id: 'NX-C-002', name: 'Miguel Vargas', company: 'Comercial San José', phone: '809-555-0102', email: 'gerencia@sanjose.com', payment: 'Cheque Certificado', billing: 'Al Día', date: '2026-01-05', status: 'Activo' },
+                { id: 'NX-C-003', name: 'Pedro Sánchez', company: 'Supermercados del Caribe', phone: '809-555-0404', email: 'finanzas@supercaribe.com', payment: 'Transferencia Bancaria', billing: 'Suspendido', date: '2026-02-12', status: 'Inactivo' },
+                { id: 'NX-C-004', name: 'Ana Gómez', company: 'Farmacia San Juan', phone: '809-555-0104', email: 'it@farmaciasanjuan.com', payment: 'Efectivo en Caja', billing: 'Al Día', date: '2026-03-03', status: 'Activo' },
+                { id: 'NX-C-005', name: 'Alondra Pérez', company: 'Variedades Alondra', phone: '809-555-0105', email: 'admin@alondra.com', payment: 'Pago Telemático Seguro', billing: 'Al Día', date: '2026-04-22', status: 'Activo' },
+                { id: 'NX-C-006', name: 'Carlos Tejada', company: 'Hotel Bahía', phone: '809-555-0202', email: 'gerencia@hotelbahia.com', payment: 'Pago Telemático Seguro', billing: 'Al Día', date: '2026-05-02', status: 'Activo' },
+                { id: 'NX-C-007', name: 'Fran Ferrera', company: 'Distribuidora de Mariscos', phone: '809-555-0303', email: 'logistica@distrimariscos.com', payment: 'Transferencia Bancaria', billing: 'Atrasado', date: '2026-05-10', status: 'Activo' },
+                { id: 'NX-C-008', name: 'Luis Martínez', company: 'Restaurante El Puerto', phone: '809-555-0108', email: 'ops@elpuerto.com', payment: 'Pago Telemático Seguro', billing: 'Al Día', date: '2026-05-14', status: 'Activo' },
+                { id: 'NX-C-009', name: 'Christopher P.', company: 'Banco Popular Dominicano', phone: '809-544-5555', email: 'ciso@popularenlinea.com', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2026-01-10', status: 'Activo' },
+                { id: 'NX-C-010', name: 'Samuel Pereyra', company: 'Banreservas', phone: '809-960-2121', email: 'seguridad@banreservas.com', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2025-10-05', status: 'Activo' },
+                { id: 'NX-C-011', name: 'Steven Puig', company: 'Banco BHD', phone: '809-243-5000', email: 'it.sec@bhd.com.do', payment: 'Transferencia Bancaria', billing: 'Atrasado', date: '2026-01-20', status: 'Activo' },
+                { id: 'NX-C-012', name: 'Carlos Cueto', company: 'Claro Dominicana', phone: '809-220-1111', email: 'redes@claro.com.do', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2025-08-14', status: 'Activo' },
+                { id: 'NX-C-013', name: 'Danilo Ginebra', company: 'Altice Dominicana', phone: '809-859-6000', email: 'ciberseguridad@altice.com.do', payment: 'Pago Telemático Seguro', billing: 'Al Día', date: '2025-09-30', status: 'Activo' },
+                { id: 'NX-C-014', name: 'Mercedes Ramos', company: 'Grupo Ramos (La Sirena)', phone: '809-472-4444', email: 'datos@gruporamos.com', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2026-03-12', status: 'Activo' },
+                { id: 'NX-C-015', name: 'José Miguel G.', company: 'Centro Cuesta Nacional (CCN)', phone: '809-537-5017', email: 'infra@ccn.com.do', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2026-02-28', status: 'Activo' },
+                { id: 'NX-C-016', name: 'Fabián Suárez', company: 'Cervecería Nacional (CND)', phone: '809-487-3802', email: 'it@cnd.com.do', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2025-12-01', status: 'Activo' },
+                { id: 'NX-C-017', name: 'Julio V. Brache', company: 'Grupo Rica', phone: '809-566-8141', email: 'ops@gruporica.com', payment: 'Cheque Certificado', billing: 'Atrasado', date: '2026-01-15', status: 'Activo' },
+                { id: 'NX-C-018', name: 'Frank Rainieri', company: 'Grupo Punta Cana', phone: '809-959-2714', email: 'tech@puntacana.com', payment: 'Transferencia Bancaria', billing: 'Atrasado', date: '2025-07-22', status: 'Activo' },
+                { id: 'NX-C-019', name: 'Edwin De Los Santos', company: 'AES Dominicana', phone: '809-542-2373', email: 'energia@aes.com', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2026-04-05', status: 'Activo' },
+                { id: 'NX-C-020', name: 'Juana Barceló', company: 'Barrick Pueblo Viejo', phone: '809-334-1234', email: 'data@barrick.com', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2025-11-20', status: 'Activo' },
+                { id: 'NX-C-021', name: 'Monika Infante', company: 'Aerodom (VINCI)', phone: '809-948-6935', email: 'sistemas@aerodom.com', payment: 'Pago Telemático Seguro', billing: 'Al Día', date: '2026-03-01', status: 'Activo' },
+                { id: 'NX-C-022', name: 'Manuel Corripio', company: 'Grupo Corripio', phone: '809-227-3000', email: 'it@corripio.com.do', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2025-10-18', status: 'Activo' },
+                { id: 'NX-C-023', name: 'Miguel Franjul', company: 'Listín Diario', phone: '809-686-6688', email: 'digital@listindiario.com', payment: 'Pago Telemático Seguro', billing: 'Al Día', date: '2026-02-05', status: 'Activo' },
+                { id: 'NX-C-024', name: 'Víctor Pacheco', company: 'Arajet', phone: '829-947-3131', email: 'cyber@arajet.com', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2026-04-20', status: 'Activo' },
+                { id: 'NX-C-025', name: 'Luis E. Velutini', company: 'Blue Mall', phone: '809-955-3000', email: 'admin@bluemall.com.do', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2025-06-10', status: 'Activo' },
+                { id: 'NX-C-026', name: 'Ligia Bonetti', company: 'Grupo SID', phone: '809-565-2151', email: 'seguridad@gruposid.com.do', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2026-01-10', status: 'Activo' },
+                { id: 'NX-C-027', name: 'Rafael Izquierdo', company: 'Seguros Universal', phone: '809-544-7111', email: 'riesgos@universal.com.do', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2025-12-15', status: 'Activo' },
+                { id: 'NX-C-028', name: 'José Luis Alonso', company: 'BHD Fondos', phone: '809-243-5555', email: 'compliance@bhd.com.do', payment: 'Transferencia Bancaria', billing: 'Suspendido', date: '2026-05-12', status: 'Inactivo' },
+                { id: 'NX-C-029', name: 'Tomás Pérez', company: 'Supermercados Bravo', phone: '809-565-1111', email: 'sistemas@bravo.com.do', payment: 'Pago Telemático Seguro', billing: 'Al Día', date: '2026-03-25', status: 'Activo' },
+                { id: 'NX-C-030', name: 'José Luis C.', company: 'Asociación Cibao (ACAP)', phone: '809-581-4433', email: 'sec@acap.com.do', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2026-02-14', status: 'Activo' },
+                { id: 'NX-C-031', name: 'Gonzalo G.', company: 'Scotiabank RD', phone: '809-567-1111', email: 'cyber@scotiabank.com.do', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2025-09-20', status: 'Activo' },
+                { id: 'NX-C-032', name: 'María C.', company: 'Banesco RD', phone: '809-562-2600', email: 'it@banesco.com.do', payment: 'Pago Telemático Seguro', billing: 'Al Día', date: '2026-04-18', status: 'Activo' },
+                { id: 'NX-C-033', name: 'Morten J.', company: 'DP World Caucedo', phone: '809-373-7300', email: 'port.sec@dpworld.com', payment: 'Transferencia Bancaria', billing: 'Atrasado', date: '2025-11-11', status: 'Activo' },
+                { id: 'NX-C-034', name: 'Carlos E.', company: 'Ministerio de Defensa', phone: '809-530-5149', email: 'ciber@mide.gob.do', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2025-05-10', status: 'Activo' },
+                { id: 'NX-C-035', name: 'Laura B.', company: 'Indotel', phone: '809-535-3225', email: 'seguridad@indotel.gob.do', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2026-02-22', status: 'Activo' },
+                { id: 'NX-C-036', name: 'Héctor M.', company: 'Grupo Estrella', phone: '809-582-4141', email: 'it@grupoestrella.com', payment: 'Cheque Certificado', billing: 'Atrasado', date: '2026-04-11', status: 'Activo' },
+                { id: 'NX-C-037', name: 'Carmen L.', company: 'Junta Central Electoral', phone: '809-539-5555', email: 'data@jce.gob.do', payment: 'Transferencia Bancaria', billing: 'Al Día', date: '2025-01-15', status: 'Activo' }
+            ],
+            services: [
+                { id: 'NX-S-001', name: 'Auditoría e Infraestructura', clientId: 'NX-C-001', price: 165000, date: '2026-04-15', status: 'Activo' },
+                { id: 'NX-S-002', name: 'Consultoría Privacidad', clientId: 'NX-C-002', price: 30000, date: '2026-01-05', status: 'Activo' },
+                { id: 'NX-S-003', name: 'Monitoreo Perimetral', clientId: 'NX-C-003', price: 45000, date: '2026-02-12', status: 'Suspendido' },
+                { id: 'NX-S-004', name: 'Soporte Especializado', clientId: 'NX-C-004', price: 15000, date: '2026-03-03', status: 'Activo' },
+                { id: 'NX-S-005', name: 'Soporte Técnico', clientId: 'NX-C-005', price: 12000, date: '2026-04-22', status: 'Activo' },
+                { id: 'NX-S-006', name: 'Monitoreo Perimetral', clientId: 'NX-C-006', price: 55000, date: '2026-05-02', status: 'Activo' },
+                { id: 'NX-S-007', name: 'Protección de Datos', clientId: 'NX-C-007', price: 28000, date: '2026-05-10', status: 'Activo' },
+                { id: 'NX-S-008', name: 'Monitoreo Perimetral', clientId: 'NX-C-008', price: 19500, date: '2026-05-14', status: 'Activo' },
+                { id: 'NX-S-009', name: 'Pentesting Bancario (L3)', clientId: 'NX-C-009', price: 450000, date: '2026-01-15', status: 'Activo' },
+                { id: 'NX-S-010', name: 'Monitoreo Transaccional 24/7', clientId: 'NX-C-010', price: 550000, date: '2025-10-10', status: 'Activo' },
+                { id: 'NX-S-011', name: 'Cifrado de BD Financiera', clientId: 'NX-C-011', price: 380000, date: '2026-01-25', status: 'Activo' },
+                { id: 'NX-S-012', name: 'Protección Redes DDoS', clientId: 'NX-C-012', price: 295000, date: '2025-08-20', status: 'Activo' },
+                { id: 'NX-S-013', name: 'Auditoría Infraestructura 5G', clientId: 'NX-C-013', price: 310000, date: '2025-10-05', status: 'Activo' },
+                { id: 'NX-S-014', name: 'Seguridad en Nodos POS', clientId: 'NX-C-014', price: 185000, date: '2026-03-15', status: 'Activo' },
+                { id: 'NX-S-015', name: 'Cifrado Servidores Nube', clientId: 'NX-C-015', price: 140000, date: '2026-02-05', status: 'Activo' },
+                { id: 'NX-S-016', name: 'Firewalls Industriales SCADA', clientId: 'NX-C-016', price: 210000, date: '2025-12-10', status: 'Activo' },
+                { id: 'NX-S-017', name: 'Monitoreo de Almacenes', clientId: 'NX-C-017', price: 195000, date: '2026-01-20', status: 'Activo' },
+                { id: 'NX-S-018', name: 'Seguridad Red Hoteles', clientId: 'NX-C-018', price: 320000, date: '2025-08-01', status: 'Activo' },
+                { id: 'NX-S-019', name: 'Protección Infraestructura Eléctrica', clientId: 'NX-C-019', price: 410000, date: '2026-04-10', status: 'Activo' },
+                { id: 'NX-S-020', name: 'Backup Offsite de Minas', clientId: 'NX-C-020', price: 380000, date: '2025-11-25', status: 'Activo' },
+                { id: 'NX-S-021', name: 'Monitoreo Aeropuertos (CCTV+IA)', clientId: 'NX-C-021', price: 290000, date: '2026-03-10', status: 'Activo' },
+                { id: 'NX-S-022', name: 'Auditoría Holding Corporativo', clientId: 'NX-C-022', price: 275000, date: '2025-10-25', status: 'Activo' },
+                { id: 'NX-S-023', name: 'Protección Anti-Ransomware', clientId: 'NX-C-023', price: 185000, date: '2026-02-10', status: 'Activo' },
+                { id: 'NX-S-024', name: 'Seguridad de Redes Vuelo', clientId: 'NX-C-024', price: 360000, date: '2026-04-25', status: 'Activo' },
+                { id: 'NX-S-025', name: 'Sistemas Control Acceso', clientId: 'NX-C-025', price: 175000, date: '2025-06-15', status: 'Activo' },
+                { id: 'NX-S-026', name: 'Protección de Identidad (SID)', clientId: 'NX-C-026', price: 195000, date: '2026-01-15', status: 'Activo' },
+                { id: 'NX-S-027', name: 'Auditoría Riesgos Financieros', clientId: 'NX-C-027', price: 235000, date: '2025-12-20', status: 'Activo' },
+                { id: 'NX-S-028', name: 'Compliance Ciberseguridad', clientId: 'NX-C-028', price: 115000, date: '2026-05-12', status: 'Suspendido' },
+                { id: 'NX-S-029', name: 'Monitoreo Cajas y Retail', clientId: 'NX-C-029', price: 198000, date: '2026-03-28', status: 'Activo' },
+                { id: 'NX-S-030', name: 'Firewall Bancario L7', clientId: 'NX-C-030', price: 210000, date: '2026-02-14', status: 'Activo' },
+                { id: 'NX-S-031', name: 'Migración Segura Cloud', clientId: 'NX-C-031', price: 340000, date: '2025-09-20', status: 'Activo' },
+                { id: 'NX-S-032', name: 'Protección Banca App', clientId: 'NX-C-032', price: 420000, date: '2026-04-18', status: 'Activo' },
+                { id: 'NX-S-033', name: 'Ciberseguridad Portuaria', clientId: 'NX-C-033', price: 510000, date: '2025-11-11', status: 'Activo' },
+                { id: 'NX-S-034', name: 'Seguridad Nacional (MIDE)', clientId: 'NX-C-034', price: 850000, date: '2025-05-10', status: 'Activo' },
+                { id: 'NX-S-035', name: 'Auditoría Telecomunicaciones', clientId: 'NX-C-035', price: 430000, date: '2026-02-22', status: 'Activo' },
+                { id: 'NX-S-036', name: 'Seguridad Construcción', clientId: 'NX-C-036', price: 155000, date: '2026-04-11', status: 'Activo' },
+                { id: 'NX-S-037', name: 'Protección Padrón Electoral', clientId: 'NX-C-037', price: 920000, date: '2025-01-15', status: 'Activo' }
+            ],
+            hr: [
+                { id: 'E-01', name: 'Lianys Cordero', role: 'CEO / Founder', status: 'Activo' }, { id: 'E-02', name: 'Wilfri Green', role: 'Chief Tech Officer', status: 'Activo' }, { id: 'E-03', name: 'Fran Ferrera', role: 'Gerente Operaciones', status: 'Activo' }, { id: 'E-04', name: 'Melany Forchue', role: 'Chief Info Security', status: 'Activo' }, { id: 'E-05', name: 'Jan Carlos', role: 'VP Marketing', status: 'Activo' }, { id: 'E-06', name: 'Bellarenny D.', role: 'Head de Soporte & HR', status: 'Activo' }, { id: 'E-07', name: 'Carlos Tejada', role: 'Ingeniero Soporte N2', status: 'Activo' }, { id: 'E-08', name: 'Ana Jiménez', role: 'Admin Jr.', status: 'Activo' }, { id: 'E-09', name: 'Pedro Martínez', role: 'Pentester L3', status: 'Activo' }, { id: 'E-10', name: 'Sofía Reyes', role: 'Analista de Redes', status: 'Activo' }, { id: 'E-11', name: 'Miguel Acosta', role: 'Técnico de Campo', status: 'Activo' }
+            ],
+            docs: [
+                { id: 'DOC-NOMINA', name: 'Mega-Nómina Nexus Security', date: '2026-04-30', format: 'Excel (.xlsx)', status: 'Archivado', month: '04', isExcel: true },
+                { id: 'DOC-BANCO', name: 'Libro Mayor Banco (Skyline)', date: '2026-04-30', format: 'Excel (.xlsx)', status: 'Archivado', month: '04', isExcel: true },
+                { id: 'DOC-CONCILIACION', name: 'Conciliación Bancaria Abril', date: '2026-04-30', format: 'Word (.docx)', status: 'Archivado', month: '04', isWord: true },
+                { id: 'DOC-IT1', name: 'Autoliquidación Impuestos IT-1', date: '2026-04-26', format: 'Word (.docx)', status: 'Archivado', month: '04', isWord: true },
+                { id: 'DOC-TRABAJO', name: 'Extracto Código Trabajo RD', date: '2026-05-24', format: 'Word (.docx)', status: 'Vigente', month: '05', isWord: true },
+                { id: 'DOC-POLITICAS', name: 'Políticas Seguridad Interna', date: '2026-05-25', format: 'Word (.docx)', status: 'Vigente', month: '05', isWord: true },
+                { id: 'DOC-CONTRATO-B', name: 'Contrato Depósito Financiero', date: '2026-05-26', format: 'Word (.docx)', status: 'Vigente', month: '05', isWord: true },
+                { id: 'DOC-ACTA', name: 'Acta Resolución Conflicto (C. Tejada)', date: '2026-05-26', format: 'Word (.docx)', status: 'Activo', month: '05', isWord: true },
+                { id: 'DOC-FAC-01', name: 'Facturación Global Enero', date: '2026-01-31', format: 'PDF', status: 'Archivado', month: '01' },
+                { id: 'DOC-FAC-02', name: 'Facturación Global Febrero', date: '2026-02-28', format: 'PDF', status: 'Archivado', month: '02' },
+                { id: 'DOC-FAC-03', name: 'Facturación Global Marzo', date: '2026-03-31', format: 'PDF', status: 'Archivado', month: '03' }
+            ],
+            campaigns: [],
+            auditLogs: []
+        };
+
+        const docContents = {
+            'DOC-IT1': `<div class="border-4 border-double border-gray-300 p-8"><h2 class="text-3xl font-extrabold mb-8 text-center border-b-2 border-black pb-4">FORMULARIO IT-1 <br><span class="text-lg font-normal">DECLARACIÓN JURADA Y/O PAGO DEL IMPUESTO SOBRE TRANSFERENCIAS (ITBIS)</span></h2><p class="mb-4"><strong>A. DATOS GENERALES</strong></p><table class="w-full text-left border-collapse border border-black mb-8 text-sm"><tr><td class="border border-black p-2 font-bold w-1/3 bg-gray-100">RNC</td><td class="border border-black p-2">1-31-98765-4</td></tr><tr><td class="border border-black p-2 font-bold bg-gray-100">Razón Social</td><td class="border border-black p-2">NEXUS SECURITY SRL</td></tr><tr><td class="border border-black p-2 font-bold bg-gray-100">Período (Mes/Año)</td><td class="border border-black p-2">04 / 2026</td></tr></table><p class="mb-4"><strong>B. OPERACIONES DEL PERÍODO</strong></p><table class="w-full text-left border-collapse border border-black mb-8 text-sm"><tr class="bg-gray-200"><th class="border border-black p-2 text-center w-12">Casilla</th><th class="border border-black p-2">Concepto</th><th class="border border-black p-2 text-right">Monto (RD$)</th></tr><tr><td class="border border-black p-2 text-center font-bold">1</td><td class="border border-black p-2">Total de Ingresos por Servicios Brindados</td><td class="border border-black p-2 text-right">3,500,000.00</td></tr><tr class="bg-gray-100"><td class="border border-black p-2 text-center font-bold">3</td><td class="border border-black p-2 font-bold">Total Ingresos Gravados</td><td class="border border-black p-2 text-right font-bold">3,500,000.00</td></tr></table><p class="mb-4"><strong>C. LIQUIDACIÓN DEL IMPUESTO</strong></p><table class="w-full text-left border-collapse border border-black mb-10 text-sm"><tr class="bg-gray-200"><th class="border border-black p-2 text-center w-12">Casilla</th><th class="border border-black p-2">Concepto</th><th class="border border-black p-2 text-right">Monto (RD$)</th></tr><tr><td class="border border-black p-2 text-center font-bold">10</td><td class="border border-black p-2">ITBIS Cobrado (18% de Casilla 3)</td><td class="border border-black p-2 text-right">630,000.00</td></tr><tr><td class="border border-black p-2 text-center font-bold">11</td><td class="border border-black p-2">ITBIS Pagado en Compras Locales (Deducible)</td><td class="border border-black p-2 text-right">45,000.00</td></tr><tr class="bg-gray-100"><td class="border border-black p-2 text-center font-bold">15</td><td class="border border-black p-2 font-bold text-lg">TOTAL A PAGAR</td><td class="border border-black p-2 text-right font-bold text-lg">585,000.00</td></tr></table><div class="flex justify-between mt-12 border-t border-black pt-2 text-center font-bold"><div class="w-1/2">Lianys Maxim Cordero<br>Representante Legal / CEO</div></div></div>`,
+            'DOC-CONTRATO-B': `<div class="p-4"><h2 class="text-3xl font-bold mb-6 text-center border-b border-black pb-4">CONTRATO DE DEPÓSITO Y PRODUCTOS FINANCIEROS CORPORATIVOS</h2><p class="mb-6">Suscrito en la ciudad de Santo Domingo, D.N., República Dominicana, al 26 de mayo de 2026.</p><h3 class="font-bold mb-2">ENTRE:</h3><p class="mb-6 pl-4 border-l-4 border-gray-400">De una parte, <strong>SKYLINE BANK, S.A.</strong>... en lo adelante "EL BANCO".</p><p class="mb-8 pl-4 border-l-4 border-gray-400">De otra parte, <strong>NEXUS SECURITY SRL</strong>, sociedad comercial con RNC 1-31-98765-4, debidamente representada por su Directora General, Lianys Maxim Cordero De Jesus... en lo adelante "EL CLIENTE".</p><h3 class="font-bold mb-2 text-lg">CLÁUSULAS DEL ACUERDO:</h3><p class="mb-4 text-justify"><strong>PRIMERA: OBJETO.</strong> EL CLIENTE entrega a EL BANCO en calidad de depósito comercial a la vista, los valores y fondos derivados de sus actividades operativas lícitas, aceptando los términos y condiciones de la cuenta corriente No. 240-009876-5.</p><p class="mb-8 text-justify"><strong>TERCERA: CONFIDENCIALIDAD.</strong> EL BANCO se compromete a mantener el más estricto secreto bancario sobre las operaciones, balances y movimientos de la cuenta de EL CLIENTE, salvo requerimiento judicial.</p><div class="flex justify-between mt-20 text-center font-bold"><div class="w-[45%] border-t border-black pt-2">Por EL BANCO<br>Oficial de Negocios Corporativos</div><div class="w-[45%] border-t border-black pt-2">Por EL CLIENTE<br>Lianys Maxim Cordero (CEO)</div></div></div>`,
+            'DOC-CONCILIACION': `<div class="p-2 text-center"><h2 class="text-3xl font-bold mb-2">REPORTE DE CONCILIACIÓN BANCARIA</h2><p class="font-bold text-lg text-gray-600 mb-8">CIERRE FISCAL: ABRIL 2026 | NEXUS SECURITY SRL</p></div><h3 class="font-bold text-xl mt-10 mb-4 border-b border-black pb-2">PARTE I: SALDO SEGÚN ESTADO DE CUENTA (BANCO)</h3><table class="w-full text-left border-collapse border border-black mb-10"><tr class="bg-gray-100"><td class="border border-black p-4 font-bold w-2/3">Saldo Final según Estado del Banco (al 30/04/2026)</td><td class="border border-black p-4 text-right font-mono font-bold text-lg">RD$ 154,000.00</td></tr><tr><td class="border border-black p-4 pl-8 text-red-700">(-) Cheques / Transferencias en Tránsito (Nómina 30/04)</td><td class="border border-black p-4 text-right font-mono text-red-700">(RD$ 48,000.00)</td></tr><tr class="bg-green-100"><td class="border border-black p-4 font-bold text-green-900">SALDO BANCARIO CONCILIADO Y AJUSTADO</td><td class="border border-black p-4 text-right font-mono font-bold text-xl text-green-900 border-double border-b-4">RD$ 106,000.00</td></tr></table><h3 class="font-bold text-xl mt-10 mb-4 border-b border-black pb-2">PARTE II: SALDO SEGÚN LIBRO MAYOR (EMPRESA)</h3><table class="w-full text-left border-collapse border border-black mb-10"><tr class="bg-gray-100"><td class="border border-black p-4 font-bold w-2/3">Saldo Final según Libro de Registro (al 30/04/2026)</td><td class="border border-black p-4 text-right font-mono font-bold text-lg">RD$ 106,550.00</td></tr><tr><td class="border border-black p-4 pl-8 text-red-700">(-) Notas de Débito (Comisiones Skyline Bank Abril)</td><td class="border border-black p-4 text-right font-mono text-red-700">(RD$ 550.00)</td></tr><tr class="bg-green-100"><td class="border border-black p-4 font-bold text-green-900">SALDO EN LIBROS CONCILIADO Y AJUSTADO</td><td class="border border-black p-4 text-right font-mono font-bold text-xl text-green-900 border-double border-b-4">RD$ 106,000.00</td></tr></table>`,
+            'DOC-ACTA': `<div class="border-[10px] border-double border-gray-300 p-8 relative"><h2 class="text-3xl font-extrabold mb-4 text-center">ACTA DE RESOLUCIÓN DE CONFLICTO LABORAL</h2><p class="leading-relaxed text-justify mb-6">En la ciudad de Sánchez, Samaná, República Dominicana, a los veintiseis (26) días del mes de Mayo del año dos mil veintiséis (2026), se reúnen en las oficinas administrativas de <strong>Nexus Security SRL</strong>, las siguientes partes:</p><p class="leading-relaxed text-justify mb-6 border-l-4 border-gray-400 pl-4 bg-gray-50 p-2"><strong>De una parte:</strong> La empresa NEXUS SECURITY SRL, debidamente representada por su CEO, la señora <strong>LIANYS MAXIM CORDERO DE JESUS</strong>.<br><strong>De la otra parte:</strong> El colaborador señor <strong>CARLOS MANUEL TEJADA</strong>, quien se desempeña como Ingeniero de Soporte Nivel 2.</p><h4 class="font-bold text-lg mb-2">ACUERDOS Y RESOLUCIÓN:</h4><ul class="list-decimal pl-8 mb-10 space-y-3 font-bold"><li>La Empresa reconoce la falta de comunicación previa y se compromete a respetar y <strong>ajustar estrictamente el horario</strong> del colaborador a su jornada regular.</li><li>Como compensación y corrección administrativa, se procederá al cálculo correcto y <strong>pago de los 14 días laborables de vacaciones</strong> que el empleado tiene devengados.</li></ul><div class="flex justify-between text-center font-bold mt-16"><div class="w-[45%] border-t border-black pt-2">Lianys Maxim Cordero<br>Representante Empresa</div><div class="w-[45%] border-t border-black pt-2">Carlos Manuel Tejada<br>Colaborador Conforme</div></div></div>`,
+            'DOC-TRABAJO': `<div class="p-6"><h2 class="text-3xl font-extrabold mb-2 text-center border-b-4 border-black pb-2">REPÚBLICA DOMINICANA</h2><h3 class="text-xl font-bold mb-8 text-center text-gray-700">EXTRACTO: LEY 16-92 (CÓDIGO DE TRABAJO)</h3><p class="mb-4 font-bold text-sm bg-gray-200 p-2">Este documento es una copia de referencia extraída de la base de datos de RRHH para consultas rápidas sobre legislaciones laborales aplicables en Nexus Security.</p><h4 class="font-bold text-lg mt-8 mb-2">TÍTULO II: DE LA JORNADA DE TRABAJO</h4><p class="text-justify mb-4"><strong>Art. 147.-</strong> La duración normal de la jornada de trabajo es la determinada en el contrato. No podrá exceder de ocho (8) horas por día ni de cuarenta y cuatro (44) horas por semana.</p><h4 class="font-bold text-lg mt-8 mb-2">TÍTULO IV: DE LAS VACACIONES</h4><p class="text-justify mb-4"><strong>Art. 177.-</strong> Los empleadores tienen la obligación de conceder a todo trabajador un período de vacaciones de catorce (14) días laborables, con disfrute de salario.</p></div>`,
+            'DOC-POLITICAS': `<div class="p-6 font-sans"><div class="flex justify-between items-center border-b-4 border-black pb-4 mb-8"><div><h2 class="text-2xl font-extrabold text-black tracking-tighter">NEXUS SECURITY SRL</h2><p class="text-xs text-gray-500 font-bold mt-1 tracking-widest">DIRECCIÓN DE CIBERSEGURIDAD (CISO)</p></div><div class="text-right border border-black p-2 bg-gray-100"><p class="text-[10px] font-bold">CÓDIGO: NX-SEC-POL-01</p><p class="text-[10px] font-bold">VERSIÓN: 1.0</p><p class="text-[10px] font-bold">FECHA: 25/05/2026</p></div></div><h3 class="text-xl font-bold mb-6 text-center bg-black text-white py-2 uppercase tracking-widest">Políticas de Seguridad Interna de la Información</h3><h4 class="font-bold text-lg mt-8 mb-2 text-[#cc0000]">1. CONTROL DE ACCESOS Y AUTENTICACIÓN</h4><ul class="list-disc pl-6 mb-6 space-y-2"><li><strong>Gestión de Contraseñas:</strong> Toda contraseña debe poseer una longitud mínima de 12 caracteres, incluyendo alfanuméricos y especiales.</li><li><strong>Doble Factor (2FA):</strong> Es obligatorio el uso de 2FA basado en hardware o aplicaciones autenticadoras para accesos a servidores de producción y BD de clientes.</li></ul><h4 class="font-bold text-lg mt-8 mb-2 text-[#cc0000]">2. CLASIFICACIÓN DE LA INFORMACIÓN Y RESTRICCIONES (Cláusula 3)</h4><p class="text-justify mb-4">Todo empleado firma un Acuerdo de Confidencialidad (NDA). La información Confidencial (Crítica) como Reportes de vulnerabilidades y datos financieros, exige <strong>Cifrado AES-256 obligatorio y Transferencias solo por túneles VPN autorizados.</strong></p><p class="text-justify mb-6 font-bold italic border-l-4 border-red-500 pl-4">La violación de la restricción de datos Confidenciales (Cláusula 3) constituye una falta grave que implica el despido automático y persecución legal según la Ley 53-07 de Crímenes de Alta Tecnología.</p><div class="mt-16 text-right"><p class="font-bold border-t border-black inline-block pt-2 w-64 text-center">Aprobado por: <br>Lianys Cordero (CEO)</p></div></div>`,
+            'DOC-NOMINA-EXCEL': `<tr><td class="header-cell w-10"></td><td class="header-cell w-20">A</td><td class="header-cell w-64">B</td><td class="header-cell w-32">C</td><td class="header-cell w-32">D</td><td class="header-cell w-32">E</td><td class="header-cell w-32">F</td><td class="header-cell w-32">G</td><td class="header-cell w-40">H</td></tr><tr><td>1</td><th colspan="8" class="text-xl font-bold py-4 text-center tracking-widest text-[#185c37] border-b-4 border-[#185c37]">NÓMINA GENERAL DE EMPLEADOS NEXUS SECURITY SRL (ABRIL 2026)</th></tr><tr><td>2</td><th class="bg-[#185c37] text-white">ID Emp</th><th class="bg-[#185c37] text-white text-left">NOMBRES Y APELLIDOS</th><th class="bg-[#185c37] text-white">DEPARTAMENTO</th><th class="bg-[#185c37] text-white">CARGO</th><th class="bg-[#185c37] text-white text-right">SALARIO MENSUAL</th><th class="bg-[#185c37] text-white text-right">AFP (2.87%)</th><th class="bg-[#185c37] text-white text-right">SFS (3.04%)</th><th class="bg-[#185c37] text-white text-right font-bold">SALARIO NETO (DOP)</th></tr><tr class="hover:bg-gray-100"><td>3</td><td class="text-center font-mono text-gray-500">E-01</td><td class="font-bold">Lianys Maxim Cordero</td><td>Dirección General</td><td>CEO</td><td class="text-right font-mono">250,000.00</td><td class="text-right text-red-600 font-mono">7,175.00</td><td class="text-right text-red-600 font-mono">7,600.00</td><td class="text-right font-bold text-lg font-mono">235,225.00</td></tr><tr class="bg-gray-50 hover:bg-gray-100"><td>4</td><td class="text-center font-mono text-gray-500">E-02</td><td class="font-bold">Wilfri Emmanuel Green</td><td>Tecnología (TI)</td><td>CTO</td><td class="text-right font-mono">180,000.00</td><td class="text-right text-red-600 font-mono">5,166.00</td><td class="text-right text-red-600 font-mono">5,472.00</td><td class="text-right font-bold text-lg font-mono">169,362.00</td></tr><tr class="hover:bg-gray-100"><td>5</td><td class="text-center font-mono text-gray-500">E-03</td><td class="font-bold">Fran Luis Ferrera</td><td>Operaciones</td><td>Gte. Ops</td><td class="text-right font-mono">145,000.00</td><td class="text-right text-red-600 font-mono">4,161.50</td><td class="text-right text-red-600 font-mono">4,408.00</td><td class="text-right font-bold text-lg font-mono">136,430.50</td></tr><tr class="bg-gray-50 hover:bg-gray-100"><td>6</td><td class="text-center font-mono text-gray-500">E-04</td><td class="font-bold">Melany Forchue</td><td>Seguridad Info</td><td>CISO</td><td class="text-right font-mono">160,000.00</td><td class="text-right text-red-600 font-mono">4,592.00</td><td class="text-right text-red-600 font-mono">4,864.00</td><td class="text-right font-bold text-lg font-mono">150,544.00</td></tr><tr class="hover:bg-gray-100"><td>7</td><td class="text-center font-mono text-gray-500">E-05</td><td class="font-bold">Jan Carlos De Jesus</td><td>Marketing</td><td>Director MKT</td><td class="text-right font-mono">125,000.00</td><td class="text-right text-red-600 font-mono">3,587.50</td><td class="text-right text-red-600 font-mono">3,800.00</td><td class="text-right font-bold text-lg font-mono">117,612.50</td></tr><tr class="bg-gray-50 hover:bg-gray-100"><td>8</td><td class="text-center font-mono text-gray-500">E-06</td><td class="font-bold">Bellarenny De la Cruz</td><td>Soporte / RRHH</td><td>Coord. HR</td><td class="text-right font-mono">95,000.00</td><td class="text-right text-red-600 font-mono">2,726.50</td><td class="text-right text-red-600 font-mono">2,888.00</td><td class="text-right font-bold text-lg font-mono">89,385.50</td></tr><tr class="hover:bg-gray-100"><td>9</td><td class="text-center font-mono text-gray-500">E-07</td><td class="font-bold">Carlos Manuel Tejada</td><td>Operaciones</td><td>Soporte N2</td><td class="text-right font-mono">45,000.00</td><td class="text-right text-red-600 font-mono">1,291.50</td><td class="text-right text-red-600 font-mono">1,368.00</td><td class="text-right font-bold text-lg font-mono">42,340.50</td></tr><tr><td>12</td><th colspan="4" class="text-right font-bold text-lg pt-6">TOTALES GENERALES ===></th><th class="text-right font-bold text-xl pt-6 font-mono">1,000,000.00</th><th class="text-right font-bold text-red-600 text-lg pt-6 font-mono">28,700.00</th><th class="text-right font-bold text-red-600 text-lg pt-6 font-mono">30,400.00</th><th class="text-right font-bold text-xl text-[#185c37] border-double border-b-4 border-[#185c37] pt-6 font-mono">940,900.00</th></tr>`,
+            'DOC-BANCO-EXCEL': `<tr><td class="header-cell w-10"></td><td class="header-cell w-16">A</td><td class="header-cell w-32">B</td><td class="header-cell w-96">C</td><td class="header-cell w-40">D</td><td class="header-cell w-40">E</td><td class="header-cell w-48">F</td></tr><tr><td>1</td><th colspan="6" class="text-2xl font-bold py-6 text-center tracking-widest text-[#185c37] border-b-4 border-[#185c37] bg-white">LIBRO MAYOR DE BANCO — ABRIL 2026 (NEXUS SECURITY)</th></tr><tr><td>2</td><th class="bg-gray-200">Txn.</th><th class="bg-gray-200 text-center">Fecha Corte</th><th class="bg-gray-200 text-left">Concepto del Movimiento Financiero</th><th class="bg-gray-200 text-right">Créditos (Ingresos)</th><th class="bg-gray-200 text-right">Débitos (Gastos)</th><th class="bg-gray-200 text-right font-bold">Balance General (RD$)</th></tr><tr class="hover:bg-blue-50"><td>3</td><td class="text-center font-bold">1</td><td class="text-center font-mono">01/04/2026</td><td>Saldo inicial en cuenta</td><td class="text-right text-green-700 font-bold font-mono">150,000.00</td><td class="text-right text-gray-300 font-mono">-</td><td class="text-right font-bold text-lg font-mono">150,000.00</td></tr><tr class="bg-gray-50 hover:bg-blue-50"><td>4</td><td class="text-center font-bold">2</td><td class="text-center font-mono">04/04/2026</td><td>ACH Enviado - Pago alquiler local comercial matriz (Blue Mall)</td><td class="text-right text-gray-300 font-mono">-</td><td class="text-right text-red-600 font-bold font-mono">25,000.00</td><td class="text-right font-bold text-lg font-mono">125,000.00</td></tr><tr class="hover:bg-blue-50"><td>5</td><td class="text-center font-bold">3</td><td class="text-center font-mono">10/04/2026</td><td>Pago Directo - Servicios de telecomunicaciones e internet</td><td class="text-right text-gray-300 font-mono">-</td><td class="text-right text-red-600 font-bold font-mono">4,500.00</td><td class="text-right font-bold text-lg font-mono">120,500.00</td></tr><tr class="bg-gray-50 hover:bg-blue-50"><td>6</td><td class="text-center font-bold">4</td><td class="text-center font-mono">16/04/2026</td><td>Depósito Recibido - Pago Factura Supermercados del Caribe</td><td class="text-right text-green-700 font-bold font-mono">45,000.00</td><td class="text-right text-gray-300 font-mono">-</td><td class="text-right font-bold text-lg font-mono">165,500.00</td></tr><tr class="hover:bg-blue-50"><td>7</td><td class="text-center font-bold">5</td><td class="text-center font-mono">18/04/2026</td><td>Consumo Tarjeta Débito Corp - Insumos y materiales papelería</td><td class="text-right text-gray-300 font-mono">-</td><td class="text-right text-red-600 font-bold font-mono">3,200.00</td><td class="text-right font-bold text-lg font-mono">162,300.00</td></tr><tr class="bg-gray-50 hover:bg-blue-50"><td>8</td><td class="text-center font-bold">6</td><td class="text-center font-mono">25/04/2026</td><td>ACH Recibido - Pago de anticipo Variedades Alondra</td><td class="text-right text-green-700 font-bold font-mono">4,250.00</td><td class="text-right text-gray-300 font-mono">-</td><td class="text-right font-bold text-lg font-mono">166,550.00</td></tr><tr class="hover:bg-blue-50"><td>9</td><td class="text-center font-bold">7</td><td class="text-center font-mono">28/04/2026</td><td>ACH Enviado - Pago honorarios firma de contabilidad externa</td><td class="text-right text-gray-300 font-mono">-</td><td class="text-right text-red-600 font-bold font-mono">12,000.00</td><td class="text-right font-bold text-lg font-mono">154,550.00</td></tr><tr class="bg-gray-50 hover:bg-blue-50"><td>10</td><td class="text-center font-bold text-[#185c37]">8</td><td class="text-center font-mono font-bold text-[#185c37]">30/04/2026</td><td class="font-bold">Dispersión - Pago de nómina salarial (Tránsito)</td><td class="text-right text-gray-300 font-mono">-</td><td class="text-right text-red-600 font-bold font-mono">48,000.00</td><td class="text-right font-bold text-2xl text-[#185c37] font-mono">106,550.00</td></tr><tr><td>11</td><td colspan="6" class="p-0 border-none h-4"></td></tr><tr><td>12</td><th colspan="3" class="text-right font-bold text-lg bg-gray-100 p-4">SUMATORIAS TOTALES DEL PERÍODO ===></th><th class="text-right font-bold text-xl text-green-800 bg-gray-100 p-4 font-mono">199,250.00</th><th class="text-right font-bold text-xl text-red-700 bg-gray-100 p-4 font-mono">92,700.00</th><th class="bg-gray-100"></th></tr>`
+        };
+
+        // Storage initialization
+        let db = JSON.parse(localStorage.getItem('nexusDB_v17_ultimate'));
+        if (!db || db.clients.length < 15) { db = defaultData; localStorage.setItem('nexusDB_v17_ultimate', JSON.stringify(db)); }
+        function saveDB() { localStorage.setItem('nexusDB_v17_ultimate', JSON.stringify(db)); if(currentUser && currentUser.views.includes('ceo-dash')) { updateCeoDash(); renderKillSwitch(); updateCompanyDrilldown(); } }
+
+        const genId = (prefix) => 'NX-' + prefix + '-' + Math.floor(Math.random() * 9000 + 1000);
+        const formatMoney = (amount) => new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(amount);
+
+        function logAudit(action) {
+            if(!currentUser) return;
+            const log = { user: currentUser.name, role: currentUser.role.split(' ')[0], action: action, time: new Date().toLocaleTimeString('es-DO', {hour12:false}) };
+            db.auditLogs.unshift(log); if(db.auditLogs.length > 50) db.auditLogs.pop(); saveDB();
+            if(currentUser && currentUser.views.includes('ceo-dash')) renderAuditLog('all');
+        }
+
+        // ==========================================
+        // 4. AUTENTICACIÓN
+        // ==========================================
+        const loginForm = document.getElementById('login-form'); const loginView = document.getElementById('login-view'); const appView = document.getElementById('app-view');
+        let currentUser = null;
+
+        if (sessionStorage.getItem('nexusSessionV17_ultimate')) {
+            currentUser = JSON.parse(sessionStorage.getItem('nexusSessionV17_ultimate'));
+            loginView.classList.add('hidden-view'); appView.classList.remove('hidden-view'); initApp(currentUser);
+        }
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const userVal = document.getElementById('login-user').value.toLowerCase().trim();
+            const passVal = document.getElementById('login-pass').value;
+            
+            const user = systemUsers.find(u => u.id.toLowerCase() === userVal && u.pass === passVal);
+            if(user) {
+                sessionStorage.setItem('nexusSessionV17_ultimate', JSON.stringify(user)); currentUser = user;
+                loginView.classList.add('hidden-view'); appView.classList.remove('hidden-view');
+                showToast(`Autenticación Exitosa: Bienvenido/a ${user.name}`, 'success'); logAudit('Inicio de sesión seguro'); initApp(user);
+            } else {
+                showToast('Acceso Denegado. Credenciales incorrectas.', 'error'); document.getElementById('login-pass').value = '';
+            }
+        });
+
+        function logout() {
+            logAudit('Cierre de sesión. Desconexión de sistema.'); sessionStorage.removeItem('nexusSessionV17_ultimate'); currentUser = null;
+            document.body.classList.remove('emergency-mode');
+            appView.classList.add('hidden-view'); loginView.classList.remove('hidden-view'); loginForm.reset();
+        }
+
+        // ==========================================
+        // 5. ENRUTADOR VIRTUAL Y MENÚS
+        // ==========================================
+        function initApp(user) {
+            document.getElementById('sidebar-initials').innerText = user.initials;
+            document.getElementById('sidebar-name').innerText = user.name;
+            document.getElementById('sidebar-role').innerText = user.role;
+            const navContainer = document.getElementById('sidebar-nav');
+            navContainer.innerHTML = `<div class="text-[10px] uppercase tracking-[0.2em] text-nexus-gray mb-6 pl-2 font-bold font-mono">Módulos Operativos</div>`;
+
+            const isCeo = user.id.toLowerCase() === 'lianys';
+            const menuItems = [
+                { id: 'ceo-dash', label: isCeo ? 'Lianys (Control y Crisis)' : 'Panel Maestro', icon: 'globe' },
+                { id: 'fin-dash', label: isCeo ? 'Fran (Finanzas y Presupuestos)' : 'Finanzas Globales', icon: 'pie-chart' },
+                { id: 'cto-dash', label: isCeo ? 'Wilfri (Terminal & DB)' : 'Terminal y Archivos', icon: 'terminal' },
+                { id: 'ops-dash', label: isCeo ? 'Fran (Inventario & Redes)' : 'Logística e Inventario', icon: 'cpu' },
+                { id: 'ciso-dash', label: isCeo ? 'Melany (Seguridad & Legal)' : 'Ciberseguridad y NDAs', icon: 'shield-alert' },
+                { id: 'tasks-dash', label: isCeo ? 'Todos (Coordinación Interna)' : 'Tareas y Mensajería', icon: 'trello' },
+                { id: 'mkt-dash', label: isCeo ? 'Jan (PR & Campañas)' : 'Marketing & Relaciones', icon: 'trending-up' },
+                { id: 'sup-dash', label: isCeo ? 'Bellarenny (Soporte Interno)' : 'Soporte, Cobros y Pagos', icon: 'headphones' },
+                { id: 'hr-dash', label: isCeo ? 'Bellarenny (Nómina & Permisos)' : 'Recursos Humanos', icon: 'users' }
+            ];
+
+            menuItems.forEach(item => {
+                if (user.views.includes(item.id) || isCeo) {
+                    navContainer.innerHTML += `<button onclick="navTo('${item.id}')" id="nav-${item.id}" class="nav-btn w-full flex items-center px-6 py-4 text-sm font-bold tracking-wide rounded-2xl transition-all text-nexus-lightgray hover:text-white hover:bg-white/10 group mb-3 shadow-md border border-transparent hover:border-white/10"><i data-lucide="${item.icon}" class="w-5 h-5 mr-4 group-hover:scale-110 transition-transform"></i> ${item.label}</button>`;
+                }
+            });
+
+            if(user.views.includes('clients') || user.views.includes('services') || isCeo) {
+                navContainer.innerHTML += `<div class="my-8 border-t border-nexus-border"></div><div class="text-[10px] uppercase tracking-[0.2em] text-nexus-gray mb-6 pl-2 font-bold font-mono">Bases de Datos (CRM)</div>`;
+                navContainer.innerHTML += `<button onclick="navTo('clients')" id="nav-clients" class="nav-btn w-full flex items-center px-6 py-4 text-sm font-bold rounded-2xl transition-all text-nexus-lightgray hover:text-white hover:bg-white/10 group mb-3 border border-transparent hover:border-white/10"><i data-lucide="folder-open" class="w-5 h-5 mr-4 group-hover:scale-110 transition-transform"></i> Clientes (Contactos)</button>`;
+                navContainer.innerHTML += `<button onclick="navTo('services')" id="nav-services" class="nav-btn w-full flex items-center px-6 py-4 text-sm font-bold rounded-2xl transition-all text-nexus-lightgray hover:text-white hover:bg-white/10 group border border-transparent hover:border-white/10"><i data-lucide="layers" class="w-5 h-5 mr-4 group-hover:scale-110 transition-transform"></i> Contratos Activos</button>`;
+            }
+            lucide.createIcons(); navTo(isCeo ? 'ceo-dash' : user.views[0]);
+        }
+
+        function navTo(viewName) {
+            document.querySelectorAll('main > div > div[id^="view-"]').forEach(el => el.classList.add('hidden-view'));
+            const target = document.getElementById(`view-${viewName}`); 
+            if(target) target.classList.remove('hidden-view');
+            else { showToast('Módulo en construcción.', 'warning'); return; }
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-white/15', 'text-white', 'shadow-[0_0_20px_rgba(255,255,255,0.15)]', 'border-white/20');
+                btn.classList.add('text-nexus-lightgray', 'border-transparent');
+            });
+            const activeBtn = document.getElementById(`nav-${viewName}`);
+            if(activeBtn) {
+                activeBtn.classList.remove('text-nexus-lightgray', 'border-transparent');
+                activeBtn.classList.add('bg-white/15', 'text-white', 'shadow-[0_0_20px_rgba(255,255,255,0.15)]', 'border-white/20');
+            }
+
+            const titles = { 
+                'ceo-dash': {t: 'Control Ejecutivo & Crisis', s: 'Acceso Universal Nivel 5 (Lianys)'}, 
+                'fin-dash': {t: 'Gestión Financiera', s: 'Libro Diario, Impuestos y Presupuestos'}, 
+                'cto-dash': {t: 'Infraestructura Tecnológica', s: 'Terminal y Gestor de Archivos Oficial'}, 
+                'ops-dash': {t: 'Operaciones e Inventario', s: 'Inventario Hardware y Mantenimientos'}, 
+                'ciso-dash': {t: 'Seguridad y Legal (NDAs)', s: 'Radar de Amenazas y Prevención Legal'}, 
+                'tasks-dash': {t: 'Coordinación Interna', s: 'Tablero Kanban y Mensajería'}, 
+                'mkt-dash': {t: 'Marketing y Relaciones', s: 'Growth Hacking, Redes y Contactos'}, 
+                'sup-dash': {t: 'Centro de Soporte', s: 'Ticketing Interno y Notificaciones de Suscripciones'},
+                'hr-dash': {t: 'Recursos Humanos', s: 'Expedientes, Permisos, Ley Laboral 16-92 y Nóminas'}, 
+                'clients': {t: 'Customer Relationship Mgt', s: 'Base de Datos de Clientes y Contactos Clave'}, 
+                'services': {t: 'Contratos y Despliegues', s: 'Seguimiento de Servicios y Monetización'}
+            };
+            document.getElementById('page-title').innerText = titles[viewName].t; document.getElementById('page-subtitle').innerText = titles[viewName].s;
+
+            // Inicios de Vistas
+            if(viewName === 'ceo-dash') { updateCeoDash(); renderAuditLog('all'); renderKillSwitch(); loadCeoSelects(); updateCompanyDrilldown(); renderCeoUsers(); }
+            if(viewName === 'cto-dash') { runTerminalSim(); renderDocs('chrono'); }
+            if(viewName === 'mkt-dash') { renderCampaigns(); renderContactsList(); }
+            if(viewName === 'sup-dash') { renderBillingList(); renderInternalTickets(); }
+            if(viewName === 'hr-dash') { renderHrEmployeesDetail(); }
+            if(viewName === 'clients') { renderClients(); }
+            if(viewName === 'services') { updateClientSelects(); renderServices(); }
+            if(viewName === 'ops-dash') { renderInventory(); }
+            logAudit(`Inició módulo visual: ${titles[viewName].t}`);
+        }
+
+        // ==========================================
+        // 6. COMPONENTES Y LÓGICA (MODULOS NUEVOS Y VIEJOS)
+        // ==========================================
+        function handleGlobalSearch(e) {
+            if(e.key === 'Enter' && e.target.value) { showToast(`Iniciando escaneo heurístico en bases de datos para: "${e.target.value}"`, 'info'); logAudit(`Búsqueda Global: ${e.target.value}`); e.target.value = ''; }
+        }
+
+        function simulateProcess(msg) {
+            showToast('Autorizando y procesando...', 'info');
+            setTimeout(() => { showToast(msg, 'success'); logAudit(`Ejecución Confirmada: ${msg}`); closeModal('modal-acta'); closeModal('modal-albaran'); closeModal('modal-email-warning'); closeModal('modal-create-user'); }, 1500);
+        }
+
+        // --- CEO LIANYS (CRISIS Y USUARIOS) ---
+        let emergencyMode = false;
+        function toggleEmergencyMode() {
+            emergencyMode = !emergencyMode;
+            if(emergencyMode) {
+                document.body.classList.add('emergency-mode');
+                document.getElementById('emergency-badge').classList.remove('hidden-view');
+                showToast('¡MODO EMERGENCIA ACTIVADO! Todos los protocolos de seguridad están al máximo.', 'error');
+                logAudit('ACTIVÓ MODO EMERGENCIA GLOBAL');
+            } else {
+                document.body.classList.remove('emergency-mode');
+                document.getElementById('emergency-badge').classList.add('hidden-view');
+                showToast('Modo Emergencia desactivado. Sistemas volviendo a la normalidad.', 'success');
+                logAudit('Desactivó Modo Emergencia');
+            }
+        }
+
+        function updateCeoDash() {
+            document.getElementById('ceo-kpi-clients').innerText = db.clients.length;
+            document.getElementById('ceo-kpi-services').innerText = db.services.filter(s => s.status === 'Activo').length;
+            document.getElementById('ceo-kpi-overdue').innerText = db.clients.filter(c => c.billing === 'Atrasado').length;
+            const total = db.services.reduce((a, b) => a + b.price, 0); document.getElementById('ceo-kpi-earnings').innerText = formatMoney(total).replace(/\.\d{2}$/, '');
+
+            const topClientsDiv = document.getElementById('ceo-top-clients');
+            if(topClientsDiv) {
+                topClientsDiv.innerHTML = '';
+                let clientsWithRevenue = db.clients.map(c => { const srv = db.services.find(s => s.clientId === c.id); return { company: c.company, revenue: srv ? srv.price : 0, status: c.status }; });
+                clientsWithRevenue.sort((a,b) => b.revenue - a.revenue);
+                const top3 = clientsWithRevenue.slice(0, 3);
+                
+                top3.forEach((c, index) => {
+                    const colors = ['text-yellow-400', 'text-gray-400', 'text-orange-500']; 
+                    topClientsDiv.innerHTML += `<div class="flex justify-between items-center p-6 border border-white/10 rounded-2xl bg-black/80 shadow-lg hover:bg-white/5 transition-all"><div class="flex items-center gap-5"><span class="font-black text-2xl ${colors[index]} drop-shadow-md">#${index+1}</span><div><div class="font-bold text-white text-base">${c.company}</div><div class="text-[9px] uppercase tracking-widest text-nexus-gray mt-1">${c.status}</div></div></div><div class="font-mono font-bold text-white text-xl bg-white/10 px-3 py-1 rounded">${formatMoney(c.revenue)}</div></div>`;
+                });
+            }
+        }
+
+        function renderCeoUsers() {
+            const teamDiv = document.getElementById('ceo-team-list');
+            if(teamDiv) {
+                teamDiv.innerHTML = '';
+                systemUsers.forEach(u => {
+                    teamDiv.innerHTML += `
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 border border-nexus-border rounded-xl bg-black/60 hover:bg-white/10 transition-colors shadow-sm gap-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full border border-white/30 flex items-center justify-center font-bold text-xs bg-black text-white">${u.initials}</div>
+                                <div><div class="font-bold text-white text-sm">${u.name}</div><div class="text-[9px] uppercase text-nexus-lightgray tracking-widest font-mono">${u.role}</div></div>
+                            </div>
+                            <div class="flex items-center gap-3 w-full sm:w-auto">
+                                <span class="status-ok border-none text-[8px] font-bold"><div class="w-2 h-2 rounded-full bg-nexus-success animate-pulse mr-1"></div> Online</span>
+                                <button onclick="trackNodeActivity('${u.name}')" class="px-3 py-1.5 border border-nexus-info text-nexus-info rounded-lg text-[9px] font-bold uppercase tracking-widest hover:bg-nexus-info hover:text-black transition-colors" title="Rastrear Actividad"><i data-lucide="eye" class="w-3 h-3"></i></button>
+                                <button onclick="showToast('Cuenta de ${u.name} bloqueada preventivamente.', 'warning')" class="px-3 py-1.5 border border-nexus-danger text-nexus-danger rounded-lg text-[9px] font-bold uppercase tracking-widest hover:bg-nexus-danger hover:text-white transition-colors" title="Bloqueo Rápido"><i data-lucide="lock" class="w-3 h-3"></i></button>
+                            </div>
+                        </div>
+                    `;
+                });
+                lucide.createIcons();
+            }
+        }
+
+        function trackNodeActivity(userName) {
+            showToast(`Conectando al nodo de ${userName}...`, 'info');
+            setTimeout(() => { renderAuditLog(userName); document.getElementById('ceo-audit-log').scrollIntoView({ behavior: 'smooth' }); }, 800);
+        }
+
+        function loadCeoSelects() {
+            const select = document.getElementById('ceo-company-select');
+            if(select) { select.innerHTML = ''; db.clients.forEach(c => { const isSelected = c.company.includes('Lumina Soul') ? 'selected' : ''; select.innerHTML += `<option value="${c.id}" ${isSelected}>${c.company}</option>`; }); }
+        }
+
+        function updateCompanyDrilldown() {
+            const select = document.getElementById('ceo-company-select'); const dataDiv = document.getElementById('ceo-company-data');
+            if(!select || !dataDiv) return;
+            const clientId = select.value; const c = db.clients.find(x => x.id === clientId); const s = db.services.find(x => x.clientId === clientId);
+
+            if(c) {
+                dataDiv.innerHTML = `
+                    <div class="flex justify-between items-center border-b border-white/10 pb-5 mb-5"><span class="font-bold text-xl text-white tracking-wide">${c.company}</span><span class="${c.status === 'Activo' ? 'status-ok shadow-[0_0_15px_rgba(255,255,255,0.4)] px-4 py-2 text-xs' : 'status-err'}">${c.status}</span></div>
+                    <div class="grid grid-cols-2 gap-y-6 gap-x-4 text-sm mb-2">
+                        <div class="bg-black/50 p-3 rounded-lg border border-white/5"><span class="text-nexus-gray text-[10px] uppercase tracking-widest block mb-1">Representative:</span> <span class="text-white font-bold text-sm">${c.name}</span></div>
+                        <div class="bg-black/50 p-3 rounded-lg border border-white/5"><span class="text-nexus-gray text-[10px] uppercase tracking-widest block mb-1">Contact No:</span> <span class="text-white font-mono text-sm">${c.phone}</span></div>
+                        <div class="col-span-2 bg-black/50 p-3 rounded-lg border border-white/5"><span class="text-nexus-gray text-[10px] uppercase tracking-widest block mb-1">Active Contract / Deployment:</span> <span class="text-nexus-success font-bold text-base"><i data-lucide="shield-check" class="w-4 h-4 inline mr-1"></i> ${s ? s.name : 'No Services Running'}</span></div>
+                        <div class="bg-black/50 p-3 rounded-lg border border-white/5"><span class="text-nexus-gray text-[10px] uppercase tracking-widest block mb-1">Monthly Billing:</span> <span class="text-white font-mono font-bold text-xl">${s ? formatMoney(s.price) : 'RD$ 0.00'}</span></div>
+                        <div class="bg-black/50 p-3 rounded-lg border border-white/5"><span class="text-nexus-gray text-[10px] uppercase tracking-widest block mb-1">Payment Status:</span> <span class="font-extrabold text-sm uppercase tracking-widest ${c.billing === 'Al Día' ? 'text-nexus-success' : (c.billing === 'Suspendido' ? 'text-nexus-danger' : 'text-nexus-warning')}">${c.billing}</span></div>
+                    </div>
+                `;
+                lucide.createIcons();
+            }
+        }
+
+        function renderAuditLog(filterUser = 'all') {
+            const tbody = document.getElementById('ceo-audit-log'); tbody.innerHTML = '';
+            const logsToRender = db.auditLogs.filter(log => filterUser === 'all' || log.user === filterUser);
+            if(logsToRender.length === 0) { tbody.innerHTML = `<tr><td colspan="3" class="text-center text-nexus-gray py-4">No hay registros para este filtro.</td></tr>`; }
+            logsToRender.forEach(log => { tbody.innerHTML += `<tr class="hover:bg-white/10 transition-colors"><td class="font-bold text-white">${log.user}</td><td class="text-xs font-mono text-white bg-white/10 px-3 py-1.5 rounded-md inline-block shadow-inner">${log.action}</td><td class="font-mono text-[10px] text-nexus-gray">${log.time}</td></tr>`; });
+        }
+
+        function renderKillSwitch() {
+            const tbody = document.getElementById('ceo-subscriptions-list'); tbody.innerHTML = '';
+            db.clients.forEach(c => {
+                const srv = db.services.find(s => s.clientId === c.id); if(!srv) return;
+                let badge = '<span class="status-ok">AL DÍA</span>'; let btn = `<button disabled class="px-5 py-2.5 bg-black border border-nexus-border text-nexus-gray text-[9px] uppercase tracking-widest rounded-xl font-bold cursor-not-allowed">Servicio Operativo</button>`;
+                
+                if (c.billing === 'Atrasado') {
+                    badge = '<span class="status-warn">ATRASADO</span>'; btn = `<button onclick="killSwitch('${c.id}')" class="px-5 py-2.5 bg-[#cc0000] text-white text-[9px] uppercase tracking-widest rounded-xl font-extrabold shadow-[0_0_20px_rgba(255,0,0,0.6)] hover:bg-[#ff0000] hover:scale-105 transition-all">SUSPENDER FIREWALLS (KILL SWITCH)</button>`;
+                } else if (c.billing === 'Suspendido') {
+                    badge = '<span class="status-err animate-pulse">SUSPENDIDO</span>'; btn = `<button onclick="reactivateService('${c.id}')" class="px-5 py-2.5 bg-white text-black text-[9px] uppercase tracking-widest rounded-xl font-extrabold hover:bg-gray-300 hover:scale-105 transition-all shadow-[0_0_20px_rgba(255,255,255,0.4)]">REACTIVAR PROTECCIÓN</button>`;
+                }
+                tbody.innerHTML += `<tr><td class="font-bold text-white text-base">${c.company}</td><td class="text-xs text-nexus-lightgray font-mono"><i data-lucide="shield" class="w-3 h-3 inline mr-1"></i> ${srv.name}</td><td class="font-mono text-white font-bold text-sm">${formatMoney(srv.price)}</td><td>${badge}</td><td class="text-right">${btn}</td></tr>`;
+            });
+            lucide.createIcons();
+        }
+
+        function killSwitch(clientId) {
+            if(confirm('ALERTA MASTER: ¿Está segura de ejecutar el KILL SWITCH? Se cortarán todas las conexiones.')) {
+                const c = db.clients.find(x => x.id === clientId);
+                if(c) { c.billing = 'Suspendido'; c.status = 'Inactivo'; const s = db.services.find(x => x.clientId === clientId); if(s) s.status = 'Suspendido'; saveDB(); renderKillSwitch(); updateCeoDash(); updateCompanyDrilldown(); logAudit(`[CRÍTICO] Ejecutó KILL SWITCH a ${c.company}`); showToast(`Sistemas de ${c.company} desconectados.`, 'success'); }
+            }
+        }
+        function reactivateService(clientId) {
+            const c = db.clients.find(x => x.id === clientId);
+            if(c) { c.billing = 'Al Día'; c.status = 'Activo'; const s = db.services.find(x => x.clientId === clientId); if(s) s.status = 'Activo'; saveDB(); renderKillSwitch(); updateCeoDash(); updateCompanyDrilldown(); logAudit(`Reactivó servicios a ${c.company}`); showToast(`Protección restablecida a ${c.company}.`, 'success'); }
+        }
+
+        // --- CTO WILFRI (Archivos y Papelera) ---
+        function handleTerminal(e) {
+            if(e.key === 'Enter') {
+                const input = e.target; const cmd = input.value.trim().toLowerCase(); const out = document.getElementById('terminal-output');
+                out.innerHTML += `<p class="text-white mt-4">> ${cmd}</p>`;
+                if(cmd === 'help') { out.innerHTML += `<p>Comandos: status, clear, deploy, ping, hash</p>`; } 
+                else if (cmd === 'clear') { out.innerHTML = ''; } 
+                else if (cmd === 'status') { out.innerHTML += `<p class="text-white bg-black/60 p-4 border border-white/20 rounded font-bold"><span class="text-nexus-success">SYSTEM OK.</span> CPU: 12% | RAM: 32GB</p>`; } 
+                else if (cmd !== '') { out.innerHTML += `<p class="sys-err">ERR: Comando no reconocido.</p>`; }
+                logAudit(`Terminal CTO: ${cmd}`); input.value = ''; out.scrollTop = out.scrollHeight;
+            }
+        }
+
+        let terminalInterval;
+        function runTerminalSim() {
+            const out = document.getElementById('terminal-output'); out.innerHTML = ''; clearInterval(terminalInterval);
+            const logs = ["Iniciando Nexus Security Kernel v17.0...", "Cargando reglas de Firewall...", "Sistema 100% operativo."];
+            let i = 0; terminalInterval = setInterval(() => { if(i < logs.length) { out.innerHTML += `<p class="typing-anim">> ${logs[i]}</p>`; out.scrollTop = out.scrollHeight; i++; } else clearInterval(terminalInterval); }, 600);
+        }
+
+        function renderDocs(sortType = 'chrono') {
+            const tbody = document.getElementById('cto-docs-tbody'); tbody.innerHTML = '';
+            const monthFilter = document.getElementById('doc-month-filter').value;
+            
+            document.getElementById('btn-sort-chrono').className = sortType === 'chrono' ? 'px-6 py-3 text-[10px] uppercase tracking-widest rounded-xl bg-white text-black font-bold shadow-[0_0_20px_rgba(255,255,255,0.4)] liquid-glass hover:text-white' : 'px-6 py-3 text-[10px] uppercase tracking-widest rounded-xl text-nexus-gray hover:text-white transition-colors bg-white/5 border border-white/10';
+            document.getElementById('btn-sort-alpha').className = sortType === 'alpha' ? 'px-6 py-3 text-[10px] uppercase tracking-widest rounded-xl bg-white text-black font-bold shadow-[0_0_20px_rgba(255,255,255,0.4)] liquid-glass hover:text-white' : 'px-6 py-3 text-[10px] uppercase tracking-widest rounded-xl text-nexus-gray hover:text-white transition-colors bg-white/5 border border-white/10';
+
+            let docs = [];
+            if(monthFilter === 'trash') {
+                docs = [{ id: 'DEL-01', name: 'Reporte Antiguo 2024', date: '2024-12-01', format: 'PDF', status: 'Eliminado', month: 'trash' }];
+            } else {
+                docs = db.docs.filter(d => monthFilter === 'all' || d.month === monthFilter);
+            }
+
+            if(sortType === 'alpha') docs.sort((a,b) => a.name.localeCompare(b.name)); else docs.sort((a,b) => new Date(b.date) - new Date(a.date));
+
+            const monthNames = { '01':'Enero', '02':'Febrero', '03':'Marzo', '04':'Abril', '05':'Mayo', '06':'Junio', 'trash':'Papelera' };
+            
+            if(docs.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8">No hay documentos en este mes/filtro.</td></tr>`; return; }
+
+            docs.forEach(doc => {
+                const btnDownload = `<button onclick="downloadExistingDoc('${doc.id}')" class="px-4 py-2.5 bg-white/10 border border-white/30 text-white text-[9px] font-bold uppercase tracking-widest rounded-lg hover:bg-white hover:text-black transition-colors ml-2 shadow-lg"><i data-lucide="download" class="w-3 h-3 inline"></i> Local</button>`;
+                let actionBtn = '';
+                
+                if(monthFilter === 'trash') {
+                    actionBtn = `<button onclick="showToast('Archivo restaurado', 'success'); renderDocs();" class="px-5 py-2.5 border border-[#00a3ff] text-[#00a3ff] text-[10px] font-bold uppercase tracking-widest rounded-lg hover:bg-[#00a3ff] hover:text-black">Restaurar</button>`;
+                } else if(doc.isExcel || doc.format.includes('Excel')) {
+                    actionBtn = `<div class="flex justify-end"><button onclick="viewExcel('${doc.id}')" class="px-5 py-2.5 border border-[#00e676] text-[#00e676] text-[10px] font-bold uppercase tracking-widest rounded-lg hover:bg-[#00e676] hover:text-black transition-colors flex items-center gap-2 shadow-lg"><i data-lucide="table" class="w-4 h-4"></i> Excel Web</button> ${btnDownload}</div>`;
+                } else if (doc.isWord || doc.format.includes('Word')) {
+                    actionBtn = `<div class="flex justify-end"><button onclick="viewWord('${doc.id}')" class="px-5 py-2.5 border border-[#00a3ff] text-[#00a3ff] text-[10px] font-bold uppercase tracking-widest rounded-lg hover:bg-[#00a3ff] hover:text-black transition-colors flex items-center gap-2 shadow-lg"><i data-lucide="file-text" class="w-4 h-4"></i> Leer Doc</button> ${btnDownload}</div>`;
+                } else {
+                    actionBtn = `<div class="flex justify-end"><button onclick="showToast('Sello de Seguridad Verificado. Integridad Hash Intacta.', 'success')" class="px-5 py-2.5 border border-nexus-gray text-white text-[10px] font-bold uppercase tracking-widest rounded-lg hover:border-white transition-colors flex items-center gap-2 bg-white/5"><i data-lucide="check" class="w-4 h-4"></i> Validar Integridad</button> ${btnDownload}</div>`;
+                }
+
+                tbody.innerHTML += `<tr class="hover:bg-white/5 transition-colors"><td class="font-bold text-white text-xs uppercase tracking-widest">${monthNames[doc.month] || 'Varios'}<br><span class="font-mono text-nexus-gray text-[10px]">${doc.date}</span></td><td class="font-mono text-nexus-lightgray text-xs bg-black/50 px-2 py-1 rounded inline-block mt-4 border border-white/10">${doc.id}<br><span class="text-[8px] text-nexus-success">V1.0</span></td><td class="font-bold text-white text-base tracking-wide">${doc.name}</td><td class="text-nexus-lightgray text-xs flex items-center gap-2 mt-4"><i data-lucide="shield" class="w-4 h-4"></i> Confidencial</td><td class="text-right">${actionBtn}</td></tr>`;
+            });
+            lucide.createIcons();
+        }
+        function sortDocs(type) { renderDocs(type); }
+
+        // --- CREADOR DE DOCUMENTOS WEB ---
+        function saveNewDoc() {
+            const title = document.getElementById('new-doc-title').value || 'Documento Generado Web';
+            const format = document.getElementById('new-doc-format').value;
+            const content = document.getElementById('new-doc-content').value || 'Sin contenido provisto.';
+            const newId = genId('DOC');
+            const newDoc = { id: newId, name: title, date: new Date().toISOString().split('T')[0], format: format === 'Word' ? 'Word (.docx)' : 'Excel (.xlsx)', status: 'Activo', month: '06', isWord: format === 'Word', isExcel: format === 'Excel' };
+            
+            if(format === 'Word') {
+                docContents[newId] = `<div class="p-8"><h2 class="text-3xl font-bold border-b-4 border-black pb-4 mb-6">${title}</h2><p class="whitespace-pre-wrap font-sans text-justify leading-loose">${content}</p></div>`;
+            } else {
+                let rowsHtml = ''; const rows = content.split('\n');
+                rows.forEach((row, rIdx) => {
+                    rowsHtml += '<tr>';
+                    if(rIdx === 0) { rowsHtml += `<td class="bg-[#f3f3f3] text-center w-10"></td>`; row.split(',').forEach(col => { rowsHtml += `<th class="bg-[#185c37] text-white p-2 border border-[#c0c0c0] font-bold">${col}</th>`; }); } 
+                    else { rowsHtml += `<td class="text-center font-mono text-gray-500 bg-gray-100 font-bold border border-gray-300">${rIdx}</td>`; row.split(',').forEach(col => { rowsHtml += `<td class="p-2 border border-gray-300 text-black bg-white">${col}</td>`; }); }
+                    rowsHtml += '</tr>';
+                });
+                docContents[newId] = `<table class="excel-table w-full text-left bg-white text-black border-collapse">${rowsHtml}</table>`;
+            }
+            
+            db.docs.unshift(newDoc); saveDB();
+            const monthSelect = document.getElementById('doc-month-filter'); if(monthSelect) monthSelect.value = '06';
+            renderDocs(); closeModal('modal-create-doc'); showToast('Documento Creado.', 'success'); logAudit(`Creó nuevo documento web: ${title}`);
+        }
+
+        function downloadExistingDoc(docId) {
+            const doc = db.docs.find(d => d.id === docId);
+            if(!doc || !docContents[docId]) { showToast("Contenido no disponible para descarga.", "error"); return; }
+            const rawContent = docContents[docId]; let dataUri = ''; let ext = '';
+            if(doc.isExcel || doc.format.includes('Excel')) {
+                const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"></head><body>${rawContent}</body></html>`;
+                dataUri = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(excelHtml); ext = '.xls';
+            } else {
+                const wordHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>${doc.name}</title></head><body>${rawContent}</body></html>`;
+                dataUri = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(wordHtml); ext = '.doc';
+            }
+            const link = document.createElement("a"); link.setAttribute("href", dataUri); link.setAttribute("download", `${doc.name.replace(/ /g, '_')}${ext}`);
+            document.body.appendChild(link); link.click(); document.body.removeChild(link); showToast('Descargando archivo físicamente en formato MS Office...', 'success');
+        }
+
+        // --- OPS FRAN (Inventario y Operaciones) ---
+        function renderInventory() {
+            const list = document.getElementById('inventory-list');
+            if(list) {
+                list.innerHTML = '';
+                const items = [
+                    { name: 'Router Cisco Catalyst 9300', mac: '00:1A:2B:3C:4D:5E', status: 'Activo', loc: 'Hotel Bahía' },
+                    { name: 'Firewall Fortinet FG-100F', mac: 'A1:B2:C3:D4:E5:F6', status: 'Activo', loc: 'Lumina Soul Hotel' },
+                    { name: 'Servidor Dell PowerEdge', mac: '11:22:33:44:55:66', status: 'Mantenimiento', loc: 'Bodega Central' },
+                    { name: 'Cámara Domo IP Hikvision', mac: 'AA:BB:CC:DD:EE:FF', status: 'Activo', loc: 'Restaurante El Puerto' }
+                ];
+                items.forEach(i => {
+                    const bg = i.status === 'Activo' ? 'bg-nexus-success' : 'bg-nexus-warning';
+                    list.innerHTML += `<div class="p-4 bg-white/5 border border-white/10 rounded-xl mb-3 hover:bg-white/10 transition-colors"><div class="flex justify-between mb-2"><span class="font-bold text-sm text-white">${i.name}</span><div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full ${bg} animate-pulse"></div><span class="text-[10px] uppercase text-nexus-gray">${i.status}</span></div></div><div class="flex justify-between text-xs font-mono text-nexus-lightgray"><span>MAC: ${i.mac}</span><span>${i.loc}</span></div></div>`;
+                });
+            }
+        }
+
+        function crearAlbaran() {
+            const c = document.getElementById('alb-cliente').value || 'Cliente General';
+            const p = document.getElementById('alb-prod').value || 'Suministro Técnico de Redes';
+            document.getElementById('albaranes-list').innerHTML = `
+                <div class="liquid-glass p-6 rounded-2xl hover:border-white/40 transition-all cursor-pointer shadow-lg relative overflow-hidden fade-in mb-4">
+                    <div class="absolute right-0 top-0 w-2 h-full bg-nexus-success"></div>
+                    <div class="flex justify-between items-start mb-4"><h4 class="font-bold text-base text-white flex items-center gap-3"><i data-lucide="package-check" class="w-5 h-5 text-nexus-success"></i> Albarán Logístico</h4><span class="status-ok shadow-[0_0_15px_rgba(0,255,100,0.3)]">PREPARADO</span></div>
+                    <p class="text-sm text-nexus-lightgray font-mono mb-5 p-5 bg-black/80 rounded-xl border border-white/20">Destino/Cliente: ${c}<br>Contenido Carga: ${p}</p>
+                </div>
+            ` + document.getElementById('albaranes-list').innerHTML;
+            simulateProcess('Logística registrada y Albarán guardado en Server.');
+            lucide.createIcons();
+        }
+
+        // --- BELLARENNY (SOPORTE Y RRHH Extendidos) ---
+        function renderInternalTickets() {
+            // Se asume renderizado estático del HTML original
+        }
+
+        function renderBillingList() {
+            const tbody = document.getElementById('billing-overdue-list'); if(!tbody) return;
+            tbody.innerHTML = '';
+            const overdue = db.clients.filter(c => c.billing === 'Atrasado');
+            if(overdue.length === 0) { tbody.innerHTML = '<tr><td colspan="4" class="text-center p-10 font-bold text-nexus-success text-lg"><i data-lucide="check-circle" class="w-8 h-8 inline mr-2"></i> Todos los clientes están al día con sus pagos.</td></tr>'; lucide.createIcons(); return; }
+
+            overdue.forEach(c => {
+                const srv = db.services.find(s => s.clientId === c.id);
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="font-bold text-white text-base">${c.company}<br><span class="text-[10px] text-nexus-gray font-mono">${c.email}</span></td>
+                        <td class="text-sm text-nexus-lightgray font-mono"><i data-lucide="server" class="w-3 h-3 inline"></i> ${srv ? srv.name : 'Varios'}</td>
+                        <td><span class="status-err animate-pulse px-4 py-2">VENCIDO</span></td>
+                        <td class="text-right"><button onclick="prepWarningEmail('${c.company}', ${srv ? srv.price : 0})" class="px-5 py-2.5 bg-nexus-danger text-white text-[10px] font-bold uppercase tracking-widest rounded-xl hover:bg-red-700 transition-all shadow-[0_0_20px_rgba(255,0,0,0.4)] hover:scale-105"><i data-lucide="send" class="w-4 h-4 inline mr-2"></i> Enviar Aviso</button></td>
+                    </tr>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        function prepWarningEmail(company, amount) {
+            document.getElementById('em-company').innerText = company;
+            document.getElementById('em-amount').innerText = formatMoney(amount);
+            openModal('modal-email-warning');
+            logAudit(`Preparó advertencia de cobro para ${company}`);
+        }
+
+        function renderHrEmployeesDetail() {
+            const list = document.getElementById('hr-employee-list'); if(!list) return;
+            list.innerHTML = '';
+            db.hr.forEach(e => {
+                list.innerHTML += `<div class="p-5 border border-nexus-border rounded-xl bg-black flex items-center justify-between hover:border-white/30 transition-all shadow-inner mb-3">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full border border-white/20 bg-white/5 text-white flex items-center justify-center font-bold text-sm shadow-[0_0_10px_rgba(255,255,255,0.1)]">${e.name.charAt(0)}${e.name.split(' ')[1]?e.name.split(' ')[1].charAt(0):''}</div>
+                        <div><div class="font-bold text-sm text-white">${e.name}</div><div class="text-[9px] uppercase text-nexus-lightgray tracking-widest font-mono mt-1">${e.role}</div></div>
+                    </div>
+                    <div class="text-right hidden sm:block">
+                        <div class="text-[10px] text-nexus-gray">Contacto Emergencia</div>
+                        <div class="text-xs font-mono text-white">809-555-${Math.floor(Math.random()*9000+1000)}</div>
+                    </div>
+                </div>`;
+            });
+        }
+
+        function calcVacations() {
+            const m = parseInt(document.getElementById('hr-months').value) || 0;
+            let days = 0; if(m >= 12) days = 14; if(m >= 60) days = 18;
+            document.getElementById('hr-vacation-days').innerText = days + " DÍAS";
+        }
+
+        function calcLiquidacion() {
+            const sal = parseFloat(document.getElementById('liq-salary').value) || 0;
+            const years = parseInt(document.getElementById('liq-years').value) || 0;
+            const prev = document.getElementById('liq-preaviso').checked; const ces = document.getElementById('liq-cesantia').checked;
+            const salDia = sal / 23.83; let total = 0;
+            if(prev && years >= 1) total += salDia * 28;
+            if(ces && years >= 1) total += salDia * 21 * years;
+            total += sal / 12 * 5; 
+            document.getElementById('liq-total').innerText = formatMoney(total);
+            showToast('Liquidación, Desahucio y Prestaciones calculadas bajo Ley 16-92.', 'success');
+            logAudit('Realizó cálculo digital de Liquidación Laboral.');
+        }
+
+        function procesarPago() {
+            const monto = document.getElementById('pago-monto').value || '15000';
+            document.getElementById('comp-monto').innerText = formatMoney(monto);
+            document.getElementById('comp-fecha').innerText = new Date().toLocaleDateString('es-DO');
+            showToast('Conectando con Pasarela Telemática Encriptada...', 'info');
+            closeModal('modal-pago');
+            setTimeout(() => { openModal('modal-comprobante'); logAudit('Generó Comprobante Telemático Seguro Hash-256'); }, 1500);
+        }
+
+        // --- MARKETING JAN ---
+        function renderContactsList() {
+            const list = document.getElementById('mkt-contacts-list');
+            if(list && db.clients) {
+                list.innerHTML = '';
+                db.clients.forEach(c => {
+                    list.innerHTML += `<div class="p-4 bg-white/5 border border-white/10 rounded-lg flex justify-between items-center mb-3"><div><div class="font-bold text-sm text-white">${c.name}</div><div class="text-[10px] text-nexus-gray">${c.company}</div></div><div class="font-mono text-xs text-nexus-lightgray">${c.email}</div></div>`;
+                });
+            }
+        }
+
+        function renderCampaigns() {
+            const cList = document.getElementById('mkt-campaigns-list');
+            if(cList && db.campaigns) {
+                cList.innerHTML = '';
+                if(db.campaigns.length === 0) {
+                    cList.innerHTML = `<div class="p-5 border border-white/20 rounded-xl bg-white/5 text-center text-nexus-gray text-xs">Sin campañas recientes. Registra una nueva campaña.</div>`;
+                    return;
+                }
+                db.campaigns.forEach(c => {
+                    cList.innerHTML += `<div class="p-5 border border-nexus-info/50 rounded-xl bg-nexus-info/10 flex justify-between items-center shadow-inner mb-4"><div class="flex items-center gap-4"><div class="w-2 h-2 bg-nexus-info rounded-full animate-pulse"></div><div><h4 class="font-bold text-sm text-white">${c.title}</h4><p class="text-[10px] text-nexus-gray font-mono mt-1">${c.date}</p></div></div><span class="status-ok border-nexus-info text-nexus-info bg-transparent text-[8px]">${c.status}</span></div>`;
+                });
+            }
+        }
+
+        function createManualCampaign() {
+            if(!db.campaigns) db.campaigns = [];
+            db.campaigns.unshift({ title: 'Campaña Corporativa #' + Math.floor(Math.random()*1000), date: new Date().toISOString().split('T')[0], status: 'Corriendo' });
+            saveDB(); if(currentUser && currentUser.views.includes('mkt-dash')) renderCampaigns();
+            showToast('Campaña B2B registrada exitosamente.', 'success'); logAudit('Registró nueva campaña comercial.');
+        }
+
+        // --- CRM Y CONTRATOS ---
+        function renderClients() {
+            const tbody = document.getElementById('clients-tbody');
+            const search = document.getElementById('search-client').value.toLowerCase();
+            tbody.innerHTML = '';
+            
+            db.clients.filter(c => c.name.toLowerCase().includes(search) || c.company.toLowerCase().includes(search)).forEach(client => {
+                let badge = '<span class="status-ok">AL DÍA</span>';
+                if(client.billing === 'Atrasado') badge = '<span class="status-warn">ATRASADO</span>';
+                if(client.billing === 'Suspendido') badge = '<span class="status-err animate-pulse">SUSPENDIDO</span>';
+                
+                const srv = db.services.find(s => s.clientId === client.id);
+                const srvName = srv ? srv.name : 'Sin Servicio Activo';
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-white/5 transition-colors">
+                        <td class="font-mono text-nexus-lightgray text-xs bg-black/50 px-2 py-1 rounded inline-block mt-4">${client.id}</td>
+                        <td><div class="font-bold text-white tracking-wide text-base">${client.company}</div><div class="text-nexus-gray text-[10px] uppercase mt-1 tracking-widest font-mono"><i data-lucide="user" class="w-3 h-3 inline"></i> ${client.name}</div></td>
+                        <td class="text-sm text-nexus-lightgray font-bold"><i data-lucide="shield" class="w-4 h-4 inline mr-1 text-nexus-gray"></i> ${srvName}</td>
+                        <td><div class="font-bold text-[10px] uppercase tracking-widest text-nexus-info mb-2">${client.payment || 'Transferencia'}</div>${badge}</td>
+                        <td class="text-right">
+                            <button onclick="editClient('${client.id}')" class="text-nexus-lightgray hover:text-white p-3 border border-transparent hover:border-white/30 rounded-xl transition-all bg-white/5"><i data-lucide="edit-3" class="w-5 h-5"></i></button>
+                            <button onclick="deleteClient('${client.id}')" class="text-nexus-lightgray hover:text-nexus-danger p-3 border border-transparent hover:border-nexus-danger/30 rounded-xl transition-all ml-2 bg-white/5"><i data-lucide="trash-2" class="w-5 h-5"></i></button>
+                        </td>
+                    </tr>`;
+            });
+            lucide.createIcons();
+        }
+
+        function renderServices() {
+            const grid = document.getElementById('services-grid');
+            const filter = document.getElementById('filter-service').value;
+            grid.innerHTML = '';
+            
+            db.services.filter(s => filter === 'all' || s.status === filter).forEach(srv => {
+                const c = db.clients.find(x => x.id === srv.clientId) || { company: 'Unknown Client' };
+                const isAct = srv.status === 'Activo';
+                grid.innerHTML += `
+                    <div class="liquid-glass p-8 rounded-3xl ${isAct ? 'border border-white/30 hover:border-white/60' : 'border border-nexus-border border-dashed'} transition-all hover:bg-white/10 group relative shadow-[0_0_40px_rgba(0,0,0,0.5)]">
+                        ${isAct ? '' : '<div class="absolute inset-0 bg-black/70 z-0 rounded-3xl pointer-events-none"></div>'}
+                        <div class="relative z-10 flex flex-col h-full">
+                            <div class="flex justify-between items-start mb-6">
+                                <div class="w-16 h-16 rounded-2xl border border-white/20 flex items-center justify-center bg-black/80 shadow-inner group-hover:scale-110 transition-transform"><i data-lucide="${isAct ? 'shield' : 'check-circle'}" class="w-8 h-8 ${isAct ? 'text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.8)]' : 'text-nexus-gray'}"></i></div>
+                                <div class="flex gap-2"><button onclick="deleteService('${srv.id}')" class="text-nexus-gray hover:text-nexus-danger p-2 bg-black/50 rounded-lg"><i data-lucide="trash" class="w-5 h-5"></i></button></div>
+                            </div>
+                            <h4 class="font-extrabold text-xl mb-3 ${isAct ? 'text-white' : 'text-nexus-gray'} leading-tight glow-text">${srv.name}</h4>
+                            <div class="text-[11px] uppercase tracking-[0.15em] text-nexus-lightgray mb-8 flex items-center gap-3 truncate bg-white/10 p-3 rounded-xl border border-white/10 shadow-inner"><i data-lucide="building" class="w-4 h-4 flex-shrink-0"></i> <span class="truncate font-bold">${c.company}</span></div>
+                            <div class="flex justify-between items-end border-t border-white/10 pt-6 mt-auto">
+                                <div><div class="text-[9px] uppercase tracking-widest text-nexus-gray mb-1 font-bold">Monthly Value</div><div class="font-mono font-bold text-2xl ${isAct ? 'text-white' : 'text-nexus-gray'}">${formatMoney(srv.price)}</div></div>
+                                <div class="${isAct ? 'status-ok shadow-[0_0_15px_rgba(255,255,255,0.4)] px-4 py-2' : 'status-inactive'}">${srv.status}</div>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+            lucide.createIcons();
+        }
+
+        // Formularios CRUD CRM
+        function updateClientSelects() {
+            const s = document.getElementById('service-client'); s.innerHTML = '<option value="">Seleccione Empresa de Base Datos...</option>';
+            db.clients.forEach(c => s.innerHTML += `<option value="${c.id}">${c.company}</option>`);
+        }
+
+        document.getElementById('form-client').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('client-id').value || genId('C');
+            const isNew = !document.getElementById('client-id').value;
+            const data = { id, name: document.getElementById('client-name').value, company: document.getElementById('client-company').value, phone: document.getElementById('client-phone').value, email: document.getElementById('client-email').value, payment: document.getElementById('client-payment').value, billing: document.getElementById('client-billing').value, status: document.getElementById('client-billing').value === 'Suspendido' ? 'Inactivo' : 'Activo', date: new Date().toISOString().split('T')[0] };
+            if(isNew) { db.clients.unshift(data); logAudit(`Registró Cliente: ${data.company}`); } else { db.clients[db.clients.findIndex(c => c.id === id)] = data; logAudit(`Editó Cliente: ${data.company}`); }
+            saveDB(); renderClients(); closeModal('modal-client'); showToast('Client Record Secured & Updated', 'success');
+        });
+
+        function editClient(id) {
+            const c = db.clients.find(x => x.id === id); if(!c) return;
+            document.getElementById('client-id').value = c.id; document.getElementById('client-name').value = c.name; document.getElementById('client-company').value = c.company; document.getElementById('client-phone').value = c.phone; document.getElementById('client-email').value = c.email; document.getElementById('client-payment').value = c.payment || 'Transferencia Bancaria'; document.getElementById('client-billing').value = c.billing || 'Al Día';
+            openModal('modal-client');
+        }
+
+        function deleteClient(id) { 
+            if(confirm('ALERTA CRÍTICA: ¿Purgar registro permanentemente de la BD? Esta acción eliminará los servicios vinculados.')) { db.clients = db.clients.filter(c => c.id !== id); db.services = db.services.filter(s => s.clientId !== id); saveDB(); renderClients(); logAudit(`Purgó cliente ID: ${id}`); showToast('Record Purged from Database', 'success'); } 
+        }
+
+        document.getElementById('form-service').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('service-id').value || genId('S');
+            const isNew = !document.getElementById('service-id').value;
+            const data = { id, name: document.getElementById('service-name').value, clientId: document.getElementById('service-client').value, price: parseFloat(document.getElementById('service-price').value), status: document.getElementById('service-status').value, date: new Date().toISOString().split('T')[0] };
+            if(isNew) { db.services.unshift(data); logAudit(`Desplegó Servicio / Infraestructura: ${data.name}`); } else { db.services[db.services.findIndex(s => s.id === id)] = data; logAudit(`Actualizó Contrato Servicio ID: ${data.id}`); }
+            saveDB(); renderServices(); closeModal('modal-service'); showToast('Infrastructure Deployed', 'success');
+        });
+
+        function deleteService(id) { 
+            if(confirm('¿Anular contrato/servicio de inmediato?')) { db.services = db.services.filter(s => s.id !== id); saveDB(); renderServices(); logAudit(`Anuló servicio ID: ${id}`); showToast('Service Terminated / Removed', 'success'); } 
+        }
+
+        // --- VISORES DE DOCUMENTOS (PDF/WORD/EXCEL) ---
+        function viewWord(docId) {
+            if(docContents[docId]) { document.getElementById('viewer-content').innerHTML = docContents[docId]; document.getElementById('doc-title-header').innerText = "NEXUS SECURITY SRL"; openModal('modal-viewer'); logAudit(`Lectura de documento oficial: ${docId}`); } 
+            else { showToast('Documento encriptado o no disponible en servidor.', 'error'); }
+        }
+        function viewExcel(docId) {
+            let html = ''; let title = '';
+            if(docId === 'DOC-NOMINA') { html = docContents['DOC-NOMINA-EXCEL']; title = "Plantilla_Nomina_Nexus_Abril.xlsx"; document.getElementById('excel-sheet-name').innerText = "Nómina Principal"; }
+            else if (docId === 'DOC-BANCO') { html = docContents['DOC-BANCO-EXCEL']; title = "Libro_Registro_Banco_Abril.xlsx"; document.getElementById('excel-sheet-name').innerText = "Movimientos Mes"; }
+            else {
+                const doc = db.docs.find(d => d.id === docId);
+                if(doc && docContents[docId]) { html = docContents[docId]; title = doc.name; document.getElementById('excel-sheet-name').innerText = "Hoja 1"; } 
+                else { showToast('Documento no encontrado', 'error'); return; }
+            }
+            document.getElementById('excel-title').innerText = title; document.getElementById('excel-content').innerHTML = html; openModal('modal-excel-viewer'); logAudit(`Abrió emulador hoja cálculo: ${title}`);
+        }
+
+        // --- SISTEMA UI (TOAST, MODALS, EXPORT) ---
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container'); const t = document.createElement('div');
+            t.className = `liquid-glass px-8 py-5 rounded-xl border ${type === 'error' ? 'border-nexus-danger bg-nexus-danger/20 text-nexus-danger glow-red' : (type === 'warning' ? 'border-nexus-warning bg-nexus-warning/20 text-nexus-warning' : 'border-white/40 bg-black/90')} text-[11px] uppercase tracking-widest flex items-center gap-4 fade-in font-bold text-white shadow-[0_0_50px_rgba(255,255,255,0.2)]`;
+            t.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'terminal'}" class="w-6 h-6"></i> <span>${message}</span>`;
+            container.appendChild(t); lucide.createIcons();
+            setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(20px)'; t.style.transition = 'all 0.5s ease'; setTimeout(() => t.remove(), 500); }, 4500);
+        }
+        
+        function openModal(id) { 
+            if(id === 'modal-settings' || id === 'modal-notifications') { showToast('Módulo encriptado. Requiere permisos Nivel 5 (CEO).', 'warning'); return; } 
+            document.getElementById(id).classList.remove('hidden-view'); document.getElementById(id).style.display = 'flex'; 
+        }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden-view'); document.getElementById(id).style.display = ''; }
+
+        function exportCSV(type) {
+            let csv = "data:text/csv;charset=utf-8,";
+            if(type === 'clients') { csv += "ID,Nombre,Empresa,Email,Telefono,Estado,Facturacion\n"; db.clients.forEach(c => csv += `${c.id},"${c.name}","${c.company}","${c.email}","${c.phone}",${c.status},${c.billing}\n`); }
+            const link = document.createElement("a"); link.setAttribute("href", encodeURI(csv)); link.setAttribute("download", `Nexus_Corporate_Report_${new Date().getTime()}.csv`);
+            document.body.appendChild(link); link.click(); document.body.removeChild(link); 
+            logAudit('Exportó base de datos (Volcado CSV)'); showToast('Descarga Completada (Encrypted Dump)', 'success');
+        }
+
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            const sidebar = document.querySelector('aside');
+            if(sidebar.style.position === 'absolute') { sidebar.style.position = 'relative'; sidebar.style.zIndex = '20'; sidebar.classList.remove('h-full', 'w-full'); } 
+            else { sidebar.style.position = 'absolute'; sidebar.style.zIndex = '50'; sidebar.classList.add('h-full', 'w-full'); }
+        });
+    </script>
+</body>
+</html>
